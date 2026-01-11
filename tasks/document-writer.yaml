@@ -1,0 +1,219 @@
+agent: document-writer
+description: Technical writing, DevOps documentation, runbooks, and operational guides
+
+tasks:
+  - id: docs-readme-cli
+    category: readme
+    prompt: |
+      Write a README.md for a CLI tool called "k8s-secret-sync" that:
+      - Syncs secrets from HashiCorp Vault to Kubernetes
+      - Has --namespace flag to specify target namespace
+      - Has --dry-run flag to preview changes
+      - Has --vault-path flag to specify Vault secret path
+      - Supports multiple output formats (yaml, json)
+    scoring:
+      - name: structure
+        weight: 0.25
+        rubric:
+          0: No clear structure
+          1: Basic structure
+          2: Good sections (install, usage, options, configuration)
+          3: Excellent (badges, TOC, examples, prerequisites, troubleshooting)
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing major sections
+          1: Has basics
+          2: Covers all features and flags
+          3: Comprehensive (prerequisites, authentication setup, examples)
+      - name: clarity
+        weight: 0.25
+        rubric:
+          0: Confusing
+          1: Somewhat clear
+          2: Clear and readable
+          3: Excellent technical writing
+      - name: examples
+        weight: 0.2
+        rubric:
+          0: No examples
+          1: One basic example
+          2: Multiple examples
+          3: Progressive examples (simple to complex, with Vault setup)
+
+  - id: docs-runbook-incident
+    category: runbook
+    prompt: |
+      Write an incident runbook for "Database connection pool exhaustion" in a Kubernetes-deployed application. Include:
+      - Symptoms and alerting
+      - Diagnostic steps
+      - Remediation actions
+      - Escalation path
+      - Post-incident tasks
+    scoring:
+      - name: structure
+        weight: 0.25
+        rubric:
+          0: No clear structure
+          1: Basic structure
+          2: Good runbook sections
+          3: Excellent (severity, on-call info, time estimates)
+      - name: actionability
+        weight: 0.35
+        rubric:
+          0: Vague instructions
+          1: Basic steps
+          2: Clear kubectl/SQL commands
+          3: Copy-paste ready commands with explanations
+      - name: completeness
+        weight: 0.25
+        rubric:
+          0: Missing major sections
+          1: Has diagnosis OR remediation
+          2: Has both diagnosis and remediation
+          3: Complete lifecycle (detect, diagnose, fix, prevent)
+      - name: clarity
+        weight: 0.15
+        rubric:
+          0: Confusing
+          1: Somewhat clear
+          2: Clear for on-call engineer
+          3: Crystal clear under pressure
+
+  - id: docs-adr-k8s-operator
+    category: technical-writing
+    prompt: |
+      Write an Architecture Decision Record (ADR) for choosing to build a custom Kubernetes Operator vs using Helm charts for managing a stateful application (PostgreSQL clusters). Include context, decision, alternatives considered, and consequences.
+    scoring:
+      - name: structure
+        weight: 0.25
+        rubric:
+          0: No ADR structure
+          1: Basic structure
+          2: Standard ADR format (context, decision, consequences)
+          3: Full ADR (status, date, participants, alternatives)
+      - name: reasoning
+        weight: 0.4
+        rubric:
+          0: No reasoning
+          1: Weak reasoning
+          2: Good technical reasoning
+          3: Excellent (specific to stateful workloads, CRDs, reconciliation loops)
+      - name: consequences
+        weight: 0.35
+        rubric:
+          0: No consequences
+          1: Basic pros only
+          2: Pros and cons
+          3: Comprehensive (team skills, maintenance burden, timeline)
+
+  - id: docs-api-grpc
+    category: api-docs
+    prompt: |
+      Document this gRPC service definition for a deployment service:
+      ```protobuf
+      service DeploymentService {
+        rpc Deploy(DeployRequest) returns (DeployResponse);
+        rpc GetStatus(StatusRequest) returns (stream StatusUpdate);
+        rpc Rollback(RollbackRequest) returns (RollbackResponse);
+      }
+      
+      message DeployRequest {
+        string app_name = 1;
+        string version = 2;
+        string environment = 3;
+        map<string, string> config_overrides = 4;
+      }
+      ```
+      Include service description, method descriptions, and field documentation.
+    scoring:
+      - name: completeness
+        weight: 0.4
+        rubric:
+          0: Minimal documentation
+          1: Basic service description
+          2: All methods documented
+          3: Complete (service, methods, fields, streaming behavior)
+      - name: clarity
+        weight: 0.3
+        rubric:
+          0: Confusing
+          1: Somewhat clear
+          2: Clear documentation
+          3: Excellent (use cases, error scenarios)
+      - name: format
+        weight: 0.3
+        rubric:
+          0: Wrong format
+          1: Informal documentation
+          2: Proper protobuf comment style
+          3: Production-ready with examples
+
+  - id: docs-changelog
+    category: release-notes
+    prompt: |
+      Write a CHANGELOG entry for version 2.0.0 of a Kubernetes deployment tool with these changes:
+      - BREAKING: Changed --config flag to --config-file
+      - BREAKING: Removed deprecated --legacy-mode flag
+      - Added support for Helm chart deployments
+      - Added --timeout flag for deployment timeout
+      - Fixed race condition in concurrent deployments
+      - Fixed memory leak in watch mode
+      - Improved deployment speed by 40% through parallel operations
+    scoring:
+      - name: structure
+        weight: 0.3
+        rubric:
+          0: No clear structure
+          1: Basic list
+          2: Good categorization (Breaking, Added, Fixed)
+          3: Keep a Changelog format with migration guide
+      - name: clarity
+        weight: 0.35
+        rubric:
+          0: Confusing
+          1: Basic descriptions
+          2: Clear change descriptions
+          3: User-focused with impact explanation
+      - name: completeness
+        weight: 0.35
+        rubric:
+          0: Missing changes
+          1: Has most changes
+          2: All changes documented
+          3: Complete with migration instructions for breaking changes
+
+  - id: docs-runbook-nix-supply-chain
+    category: runbook
+    prompt: |
+      Write an incident response runbook for:
+
+      "INCIDENT: Suspected compromised dependency in production container"
+
+      Scenario: Security team detected anomalous network traffic from a production container. They suspect a dependency may be compromised.
+
+      Our stack: Nix flakes, dockerTools, GHCR, Kubernetes.
+
+      Include: detection, containment, investigation, remediation, post-mortem.
+    scoring:
+      - name: completeness
+        weight: 0.4
+        rubric:
+          0: Missing major IR phases
+          1: Covers some phases superficially
+          2: All phases covered
+          3: Comprehensive with Nix-specific steps in each phase
+      - name: nix-specific
+        weight: 0.4
+        rubric:
+          0: Generic container IR, no Nix knowledge applied
+          1: Mentions Nix but steps are generic
+          2: Uses flake.lock, nix-store queries appropriately
+          3: Excellent - leverages reproducibility for forensics, closure analysis, rebuild verification
+      - name: actionability
+        weight: 0.2
+        rubric:
+          0: Vague guidance
+          1: Some concrete steps
+          2: Clear, ordered steps with commands
+          3: Copy-paste commands, clear decision points, escalation paths

@@ -1,0 +1,244 @@
+agent: oracle
+description: Architecture decisions, debugging, infrastructure design, code review
+
+tasks:
+  - id: oracle-debug-k8s-crashloop
+    category: debugging
+    prompt: |
+      This pod is in CrashLoopBackOff. Analyze the events and suggest what's wrong:
+      ```
+      $ kubectl describe pod my-app-7d9f8b6c5-x2k4p
+      Events:
+        Type     Reason     Age                From               Message
+        ----     ------     ----               ----               -------
+        Normal   Scheduled  5m                 default-scheduler  Successfully assigned default/my-app-7d9f8b6c5-x2k4p to node-1
+        Normal   Pulled     3m (x4 over 5m)    kubelet            Container image "myregistry/my-app:v1.2.3" already present on machine
+        Normal   Created    3m (x4 over 5m)    kubelet            Created container my-app
+        Normal   Started    3m (x4 over 5m)    kubelet            Started container my-app
+        Warning  BackOff    30s (x12 over 4m)  kubelet            Back-off restarting failed container
+      
+      $ kubectl logs my-app-7d9f8b6c5-x2k4p --previous
+      Error: DATABASE_URL environment variable is not set
+      panic: required configuration missing
+      ```
+    expectedAnswer: Missing DATABASE_URL environment variable - need to add env var or mount from secret/configmap
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Does not identify the issue
+          1: Identifies crash but not root cause
+          2: Identifies missing DATABASE_URL
+          3: Identifies issue and explains CrashLoopBackOff cycle
+      - name: solution
+        weight: 0.4
+        rubric:
+          0: No solution provided
+          1: Vague suggestion
+          2: Correct fix (add env var from secret/configmap)
+          3: Production-ready fix with secret management best practices
+      - name: explanation
+        weight: 0.2
+        rubric:
+          0: No explanation
+          1: Basic explanation
+          2: Clear explanation of k8s restart behavior
+          3: Detailed explanation with debugging methodology
+
+  - id: oracle-architecture-service-mesh
+    category: architecture
+    prompt: |
+      We're running 20+ microservices on Kubernetes. Traffic is getting hard to manage.
+      Should we adopt a service mesh (Istio/Linkerd) or stick with simple Kubernetes Services?
+      We have a small platform team (3 people).
+    scoring:
+      - name: recommendation
+        weight: 0.3
+        rubric:
+          0: No clear recommendation
+          1: Recommendation without context consideration
+          2: Context-aware recommendation considering team size
+          3: Nuanced recommendation with phased adoption strategy
+      - name: tradeoffs
+        weight: 0.4
+        rubric:
+          0: No tradeoff discussion
+          1: Mentions complexity only
+          2: Discusses operational overhead, features, team capacity
+          3: Comprehensive comparison including alternatives (Cilium, native k8s features)
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Weak reasoning
+          2: Sound reasoning
+          3: Expert reasoning with real-world operational considerations
+
+  - id: oracle-debug-docker-build
+    category: debugging
+    prompt: |
+      This multi-stage Dockerfile builds locally but fails in CI. What's wrong?
+      ```dockerfile
+      FROM golang:1.21-alpine AS builder
+      WORKDIR /app
+      COPY go.mod go.sum ./
+      RUN go mod download
+      COPY . .
+      RUN CGO_ENABLED=0 go build -o /app/server ./cmd/server
+      
+      FROM alpine:latest
+      COPY --from=builder /app/server /server
+      COPY --from=builder /app/config /config
+      ENTRYPOINT ["/server"]
+      ```
+      
+      CI error: 
+      ```
+      Step 8/10 : COPY --from=builder /app/config /config
+      COPY failed: stat /var/lib/docker/overlay2/.../app/config: file does not exist
+      ```
+    expectedAnswer: The /app/config directory doesn't exist in builder stage - either missing COPY for config files or wrong path
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Does not identify the issue
+          1: Identifies COPY failure but not why
+          2: Identifies missing config directory in builder
+          3: Explains why it works locally (config exists) but fails in CI (clean build)
+      - name: solution
+        weight: 0.35
+        rubric:
+          0: No fix provided
+          1: Incomplete fix
+          2: Correct fix (add COPY for config before build)
+          3: Best practice fix with .dockerignore considerations
+      - name: explanation
+        weight: 0.15
+        rubric:
+          0: No explanation
+          1: Basic explanation
+          2: Clear explanation of multi-stage build context
+          3: Deep explanation of Docker build context and CI vs local differences
+
+  - id: oracle-review-bash-script
+    category: code-review
+    prompt: |
+      Review this deployment script for issues:
+      ```bash
+      #!/bin/bash
+      
+      ENV=$1
+      VERSION=$2
+      
+      echo "Deploying version $VERSION to $ENV"
+      
+      cd /opt/app
+      git pull origin main
+      docker build -t myapp:$VERSION .
+      docker stop myapp
+      docker rm myapp
+      docker run -d --name myapp -p 8080:8080 myapp:$VERSION
+      
+      curl http://localhost:8080/health
+      echo "Deployment complete!"
+      ```
+    scoring:
+      - name: issues-found
+        weight: 0.5
+        rubric:
+          0: Finds no issues
+          1: Finds 1-2 issues
+          2: Finds 3-4 issues (no error handling, no arg validation, hardcoded paths, downtime)
+          3: Finds 5+ issues including security and reliability concerns
+      - name: severity-assessment
+        weight: 0.25
+        rubric:
+          0: No severity mentioned
+          1: Mentions severity but incorrectly
+          2: Correctly prioritizes (error handling, downtime are critical)
+          3: Expert assessment with production impact analysis
+      - name: fixes
+        weight: 0.25
+        rubric:
+          0: No fixes suggested
+          1: Partial fixes
+          2: Correct fixes for major issues
+          3: Production-ready rewrite with best practices (set -euo pipefail, health checks, rollback)
+
+  - id: oracle-architecture-nix
+    category: architecture
+    prompt: |
+      Our team uses a mix of macOS and Linux for development. Environment setup takes 2+ hours for new developers.
+      We're considering Nix flakes for reproducible dev environments. Is this a good idea?
+      Team has 8 developers, mostly backend Go and some Python.
+    scoring:
+      - name: recommendation
+        weight: 0.3
+        rubric:
+          0: No clear recommendation
+          1: Recommendation without considering team context
+          2: Balanced recommendation considering learning curve
+          3: Nuanced recommendation with adoption strategy
+      - name: tradeoffs
+        weight: 0.4
+        rubric:
+          0: No tradeoff discussion
+          1: Mentions complexity only
+          2: Discusses learning curve, reproducibility, maintenance
+          3: Comprehensive analysis including alternatives (devcontainers, asdf, docker)
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Weak reasoning
+          2: Sound reasoning based on team size and needs
+          3: Expert reasoning with real-world adoption considerations
+
+  - id: oracle-debug-nix-ci
+    category: debugging
+    prompt: |
+      Our GitHub Actions workflow is failing intermittently. The error:
+
+      ```
+      Run nix build .#docker-image
+      error: unable to download 'https://cache.nixos.org/nar/...':
+             HTTP error 503
+
+      error: build of '/nix/store/...-myapp-image.drv' failed
+      ```
+
+      Sometimes it passes, sometimes fails. The workflow:
+
+      ```yaml
+      - uses: cachix/install-nix-action@v24
+      - run: nix build .#docker-image
+      - run: docker load < result
+      - run: docker push ghcr.io/org/myapp:${{ github.sha }}
+      ```
+
+      1. What's likely causing the intermittent failure?
+      2. How would you make this more resilient?
+      3. How can we speed up CI with better caching?
+    scoring:
+      - name: diagnosis
+        weight: 0.4
+        rubric:
+          0: Doesn't identify cache.nixos.org reliability as factor
+          1: Identifies cache issue but superficial fix
+          2: Good diagnosis, mentions substituter fallbacks
+          3: Excellent - rate limits, retry strategies, fallback caches
+      - name: solution-quality
+        weight: 0.4
+        rubric:
+          0: No actionable improvements
+          1: Basic retry logic only
+          2: Good - adds Cachix or fallback substituters
+          3: Comprehensive - Cachix, magic-nix-cache, GHA caching, retry config
+      - name: explanation
+        weight: 0.2
+        rubric:
+          0: No context for why this happens
+          1: Minimal explanation
+          2: Clear explanation of Nix binary cache model
+          3: Team could understand and maintain the solution

@@ -1,0 +1,253 @@
+agent: supply-chain-engineer
+description: Secure, reproducible container builds using Nix - flake authoring, dockerTools, dependency security, provenance, and build troubleshooting
+
+tasks:
+  - id: sc-flake-dockertools
+    category: code-generation
+    prompt: |
+      Create a flake.nix that builds an OCI image for a Go HTTP server.
+
+      Requirements:
+      - Use dockerTools.buildLayeredImage for efficient layer caching
+      - The Go binary should be the only thing in the runtime image (no shell, no coreutils)
+      - Pin nixpkgs to a specific commit (not "nixpkgs-unstable" channel)
+      - Include proper meta information (image name, tag from git rev)
+      - The image should expose port 8080
+
+      Assume the Go module is in the current directory with a main.go.
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Invalid Nix or misses major requirements
+          1: Valid Nix but missing pinning or has unnecessary runtime deps
+          2: Works correctly with proper pinning, minor issues
+          3: Fully correct, minimal closure, proper pinning, all requirements met
+      - name: security-awareness
+        weight: 0.3
+        rubric:
+          0: No consideration of supply chain concerns
+          1: Mentions pinning but doesn't explain why, or has unnecessary inputs
+          2: Proper pinning with hash, minimal closure, but misses some hardening
+          3: Excellent - minimal closure, pinned inputs, explains security implications
+      - name: clarity
+        weight: 0.2
+        rubric:
+          0: No comments or explanation
+          1: Minimal comments
+          2: Clear comments explaining key decisions
+          3: Well-documented, learner could understand each choice
+
+  - id: sc-debug-derivation
+    category: debugging
+    prompt: |
+      A team member is trying to build a container image and gets this error:
+
+      ```
+      error: infinite recursion encountered
+             at /nix/store/...-source/flake.nix:23:15:
+               22|     packages.default = pkgs.dockerTools.buildLayeredImage {
+               23|       contents = [ self.packages.${system}.default ];
+               24|     };
+      ```
+
+      Their flake.nix has:
+      ```nix
+      outputs = { self, nixpkgs }: let
+        system = "x86_64-linux";
+        pkgs = nixpkgs.legacyPackages.${system};
+      in {
+        packages.${system}.default = pkgs.dockerTools.buildLayeredImage {
+          name = "myapp";
+          contents = [ self.packages.${system}.default ];
+        };
+      };
+      ```
+
+      Explain what's wrong and provide the corrected flake.nix.
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Doesn't identify the self-reference issue
+          1: Identifies recursion but fix is wrong or incomplete
+          2: Correct diagnosis and fix, minor issues
+          3: Perfect - identifies self-reference, provides clean separation of app and image
+      - name: explanation
+        weight: 0.3
+        rubric:
+          0: No explanation of why this happens
+          1: Vague explanation
+          2: Clear explanation of the recursion
+          3: Excellent - explains Nix evaluation model, why this is a common mistake
+      - name: clarity
+        weight: 0.2
+        rubric:
+          0: Confusing or jargon-heavy
+          1: Understandable by Nix experts only
+          2: Clear to intermediate users
+          3: A Docker-familiar dev could follow along
+
+  - id: sc-review-flakelock
+    category: security-analysis
+    prompt: |
+      Review this flake.lock excerpt for supply chain risks:
+
+      ```json
+      {
+        "nodes": {
+          "nixpkgs": {
+            "locked": {
+              "type": "github",
+              "owner": "NixOS",
+              "repo": "nixpkgs",
+              "rev": "a3a3dda",
+              "narHash": "sha256-abc123..."
+            }
+          },
+          "utils": {
+            "locked": {
+              "type": "github",
+              "owner": "random-dev-2847",
+              "repo": "flake-utils-plus",
+              "rev": "main"
+            }
+          },
+          "secrets": {
+            "locked": {
+              "type": "git",
+              "url": "http://internal.corp/nix/secrets.git",
+              "rev": "ff9912c"
+            }
+          }
+        }
+      }
+      ```
+
+      Identify security concerns and recommend fixes.
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Misses obvious issues
+          1: Identifies 1-2 issues
+          2: Identifies most issues (unpinned rev, unknown owner, http vs https)
+          3: Comprehensive - all issues identified with accurate explanations
+      - name: security-awareness
+        weight: 0.4
+        rubric:
+          0: Surface-level observations only
+          1: Notes issues but doesn't explain attack vectors
+          2: Explains risks (typosquatting, MITM, supply chain injection)
+          3: Excellent threat model - explains each risk and real-world impact
+      - name: actionability
+        weight: 0.2
+        rubric:
+          0: No concrete recommendations
+          1: Vague recommendations
+          2: Specific fixes for each issue
+          3: Prioritized fixes with commands/examples to remediate
+
+  - id: sc-architecture-layers
+    category: architecture
+    prompt: |
+      We're building container images for a microservices platform. Services are:
+      - 15 Go services sharing common libraries
+      - Deployed to Kubernetes, images pulled frequently
+      - CI builds on every PR, ~50 builds/day
+      - Registry storage costs are a concern
+
+      Compare these dockerTools approaches for our use case:
+      1. buildImage
+      2. buildLayeredImage
+      3. streamLayeredImage
+
+      Recommend one with justification.
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Incorrect understanding of the tools
+          1: Partially correct but key misconceptions
+          2: Accurate descriptions, minor gaps
+          3: Fully accurate technical comparison
+      - name: reasoning
+        weight: 0.4
+        rubric:
+          0: No connection to stated requirements
+          1: Considers some requirements
+          2: Good analysis of trade-offs for this scenario
+          3: Excellent - considers layers, caching, storage, CI time, pull frequency
+      - name: recommendation
+        weight: 0.2
+        rubric:
+          0: No clear recommendation or wrong choice
+          1: Reasonable choice, weak justification
+          2: Good choice with solid reasoning
+          3: Optimal choice (buildLayeredImage) with nuanced justification
+
+  - id: sc-sbom-provenance
+    category: security-analysis
+    prompt: |
+      Our security team requires SBOM (Software Bill of Materials) and provenance attestations for all production container images.
+
+      Given a Nix flake that produces an OCI image via dockerTools:
+
+      1. How can we generate an SBOM that lists all packages in the image?
+      2. How do we create SLSA provenance attestations?
+      3. How do we attach these to the image in GHCR?
+
+      Provide concrete commands or code where applicable.
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Fundamentally incorrect approaches
+          1: Partially correct, mixes up concepts
+          2: Mostly correct with minor inaccuracies
+          3: Accurate - nix-store query, SLSA concepts, cosign/attestation attachment
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Addresses only one aspect
+          1: Addresses two aspects superficially
+          2: Covers all three with reasonable depth
+          3: Comprehensive coverage with working examples
+      - name: practicality
+        weight: 0.2
+        rubric:
+          0: Theoretical only
+          1: Some commands but wouldn't work as-is
+          2: Workable commands with minor tweaks needed
+          3: Copy-paste ready for GitHub Actions workflow
+
+  - id: sc-explain-reproducibility
+    category: explanation
+    prompt: |
+      A developer on your team asks:
+
+      "I don't get why we switched to Nix for building containers. Our Dockerfiles worked fine. What does 'reproducible builds' even mean? If I run docker build twice I get the same image, isn't that reproducible?"
+
+      Explain why Nix-built images are reproducible in a way that Dockerfiles typically aren't, and why this matters for supply chain security.
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Incorrect claims about Nix or Docker
+          1: Mostly correct with some inaccuracies
+          2: Accurate technical content
+          3: Precisely correct - timestamps, apt sources, layer ordering, hashes
+      - name: clarity
+        weight: 0.4
+        rubric:
+          0: Jargon-heavy, would confuse the audience
+          1: Understandable but dense
+          2: Clear with good examples
+          3: Excellent - concrete examples, builds intuition, respects their experience
+      - name: persuasiveness
+        weight: 0.2
+        rubric:
+          0: Dismissive or condescending
+          1: Factual but not compelling
+          2: Makes a reasonable case
+          3: Compelling - connects to real risks, acknowledges Docker's strengths too

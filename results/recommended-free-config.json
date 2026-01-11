@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
+  "google_auth": false,
+  "agents": {
+    "oracle": { "model": "opencode/minimax-m2.1-free" },
+    "librarian": { "model": "opencode/minimax-m2.1-free" },
+    "explore": { "model": "opencode/big-pickle" },
+    "frontend-ui-ux-engineer": { "model": "opencode/minimax-m2.1-free" },
+    "document-writer": { "model": "opencode/grok-code" },
+    "multimodal-looker": { "model": "google/gemini-3-flash-preview" }
+  }
+}

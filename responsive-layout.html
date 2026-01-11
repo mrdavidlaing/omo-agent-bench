@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Studio Layout</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces (Serif) & Outfit (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                    },
+                    colors: {
+                        paper: '#F9F8F6',
+                        ink: '#1C1917',
+                        terracotta: '#D9523C',
+                        sand: '#E7E5E4',
+                    },
+                    transitionTimingFunction: {
+                        'spring': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for subtle elegance */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #E7E5E4;
+            border-radius: 20px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #D6D3D1;
+        }
+        
+        .nav-link.active::before {
+            transform: scaleX(1);
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink font-sans antialiased overflow-hidden selection:bg-terracotta selection:text-white">
+
+    <!-- Mobile Overlay -->
+    <!-- Hidden by default, fades in when sidebar is open -->
+    <div id="overlay" 
+         class="fixed inset-0 bg-ink/10 backdrop-blur-[2px] z-30 opacity-0 pointer-events-none transition-opacity duration-500"
+         onclick="toggleSidebar()"
+         aria-hidden="true">
+    </div>
+
+    <div class="flex h-screen">
+        
+        <!-- Sidebar -->
+        <!-- 
+             Mobile: Fixed, off-canvas (-translate-x-full), z-40
+             Desktop: Relative, always visible (translate-x-0), width-72
+        -->
+        <aside id="sidebar" 
+               class="fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-stone-100 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-700 ease-spring flex flex-col justify-between shadow-2xl md:shadow-none">
+            
+            <!-- Logo Area -->
+            <div class="p-8 pb-4">
+                <div class="flex items-center justify-between">
+                    <a href="#" class="font-serif text-2xl font-semibold tracking-tight text-ink">
+                        Studio<span class="text-terracotta">.</span>
+                    </a>
+                    <!-- Close button (Mobile only) -->
+                    <button onclick="toggleSidebar()" class="md:hidden p-2 text-stone-400 hover:text-ink transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <p class="mt-2 text-xs text-stone-400 uppercase tracking-widest font-medium">Design System</p>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+                <a href="#" class="nav-link active group flex items-center px-4 py-3.5 text-sm font-medium rounded-xl bg-paper text-ink transition-all duration-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-terracotta mr-3 group-hover:scale-150 transition-transform duration-300"></span>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-link group flex items-center px-4 py-3.5 text-sm font-medium rounded-xl text-stone-500 hover:bg-stone-50 hover:text-ink transition-all duration-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-300 mr-3 group-hover:bg-ink transition-colors duration-300"></span>
+                    Projects
+                </a>
+                <a href="#" class="nav-link group flex items-center px-4 py-3.5 text-sm font-medium rounded-xl text-stone-500 hover:bg-stone-50 hover:text-ink transition-all duration-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-300 mr-3 group-hover:bg-ink transition-colors duration-300"></span>
+                    Analytics
+                </a>
+                <a href="#" class="nav-link group flex items-center px-4 py-3.5 text-sm font-medium rounded-xl text-stone-500 hover:bg-stone-50 hover:text-ink transition-all duration-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-300 mr-3 group-hover:bg-ink transition-colors duration-300"></span>
+                    Documents
+                </a>
+                <a href="#" class="nav-link group flex items-center px-4 py-3.5 text-sm font-medium rounded-xl text-stone-500 hover:bg-stone-50 hover:text-ink transition-all duration-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-300 mr-3 group-hover:bg-ink transition-colors duration-300"></span>
+                    Team
+                </a>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-stone-50 m-4">
+                <a href="#" class="flex items-center gap-3 p-2 rounded-xl hover:bg-stone-50 transition-colors">
+                    <div class="w-10 h-10 rounded-full bg-terracotta flex items-center justify-center text-white font-serif italic text-lg shadow-md shadow-terracotta/20">
+                        JD
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-ink">Jane Doe</p>
+                        <p class="text-xs text-stone-400">Head of Design</p>
+                    </div>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full relative w-full">
+            
+            <!-- Mobile Header -->
+            <header class="md:hidden flex items-center justify-between px-6 py-5 border-b border-stone-100 bg-paper/80 backdrop-blur-md z-20 sticky top-0">
+                <span class="font-serif font-semibold text-xl text-ink">Studio<span class="text-terracotta">.</span></span>
+                <button onclick="toggleSidebar()" class="p-2 -mr-2 text-ink hover:text-terracotta transition-colors active:scale-95" aria-label="Open Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </header>
+
+            <!-- Content Scroll Area -->
+            <main class="flex-1 overflow-y-auto overflow-x-hidden">
+                <div class="max-w-5xl mx-auto p-6 md:p-12 lg:p-16">
+                    
+                    <!-- Header Section -->
+                    <div class="mb-12 md:mb-16 animate-fade-in-up">
+                        <span class="inline-block py-1 px-3 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold tracking-wide uppercase mb-4">Overview</span>
+                        <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl font-normal text-ink mb-6 leading-[1.1]">
+                            Good design is <br class="hidden md:block" />
+                            <span class="text-stone-300">honest</span> and <span class="italic text-terracotta">innovative</span>.
+                        </h1>
+                        <p class="text-stone-500 text-lg md:text-xl max-w-2xl font-light leading-relaxed">
+                            Welcome back. Today's schedule includes three design reviews and a sync with the engineering team.
+                        </p>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                        <div class="p-8 bg-white rounded-3xl border border-stone-100 hover:border-stone-200 hover:shadow-xl hover:shadow-stone-200/50 transition-all duration-500 group cursor-default">
+                            <div class="flex justify-between items-start mb-8">
+                                <span class="p-2 rounded-lg bg-paper text-terracotta">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                </span>
+                                <span class="text-xs font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">+12%</span>
+                            </div>
+                            <h3 class="text-stone-400 text-sm font-medium mb-1">Total Views</h3>
+                            <p class="font-serif text-4xl text-ink">48.2k</p>
+                        </div>
+
+                        <div class="p-8 bg-white rounded-3xl border border-stone-100 hover:border-stone-200 hover:shadow-xl hover:shadow-stone-200/50 transition-all duration-500 group cursor-default">
+                            <div class="flex justify-between items-start mb-8">
+                                <span class="p-2 rounded-lg bg-paper text-terracotta">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                </span>
+                                <span class="text-xs font-bold bg-stone-100 text-stone-500 px-2 py-1 rounded-full">0%</span>
+                            </div>
+                            <h3 class="text-stone-400 text-sm font-medium mb-1">Active Users</h3>
+                            <p class="font-serif text-4xl text-ink">1,240</p>
+                        </div>
+
+                        <div class="p-8 bg-white rounded-3xl border border-stone-100 hover:border-stone-200 hover:shadow-xl hover:shadow-stone-200/50 transition-all duration-500 group cursor-default">
+                            <div class="flex justify-between items-start mb-8">
+                                <span class="p-2 rounded-lg bg-paper text-terracotta">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                                </span>
+                                <span class="text-xs font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">+8%</span>
+                            </div>
+                            <h3 class="text-stone-400 text-sm font-medium mb-1">Projects</h3>
+                            <p class="font-serif text-4xl text-ink">24</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Section -->
+                    <div class="bg-white rounded-3xl border border-stone-100 p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="font-serif text-2xl text-ink">Recent Files</h2>
+                            <button class="text-sm font-medium text-terracotta hover:text-ink transition-colors">View All</button>
+                        </div>
+                        <div class="space-y-4">
+                            <!-- List Item 1 -->
+                            <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-paper transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center text-stone-400 group-hover:bg-white group-hover:text-terracotta group-hover:shadow-md transition-all">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-ink">Q4 Financial Report</h4>
+                                        <p class="text-sm text-stone-400">Edited 2h ago</p>
+                                    </div>
+                                </div>
+                                <div class="text-stone-300 group-hover:text-ink transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                </div>
+                            </div>
+                            
+                            <!-- List Item 2 -->
+                            <div class="flex items-center justify-between p-4 rounded-2xl hover:bg-paper transition-colors cursor-pointer group">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center text-stone-400 group-hover:bg-white group-hover:text-terracotta group-hover:shadow-md transition-all">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-ink">Design System v2.0</h4>
+                                        <p class="text-sm text-stone-400">Edited 5h ago</p>
+                                    </div>
+                                </div>
+                                <div class="text-stone-300 group-hover:text-ink transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript for Responsive Toggle -->
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        let isOpen = false;
+
+        function toggleSidebar() {
+            isOpen = !isOpen;
+            
+            if (isOpen) {
+                // Open Sidebar
+                sidebar.classList.remove('-translate-x-full');
+                
+                // Show Overlay
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                
+                // Prevent body scroll on mobile
+                if (window.innerWidth < 768) {
+                    document.body.style.overflow = 'hidden';
+                }
+            } else {
+                // Close Sidebar
+                sidebar.classList.add('-translate-x-full');
+                
+                // Hide Overlay
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                
+                // Restore body scroll
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Handle resize events to reset state if moving to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                // Reset mobile-specific styles/classes when switching to desktop view
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = '';
+                
+                // Note: We don't need to manually remove -translate-x-full here
+                // because the md:translate-x-0 class handles the desktop visibility
+                // and the toggle function only toggles the transform class
+            } else {
+                // If we resize back to mobile and it was closed, ensure it stays closed
+                if (!isOpen) {
+                    sidebar.classList.add('-translate-x-full');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

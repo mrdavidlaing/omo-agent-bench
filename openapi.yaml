@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: User Management API
+  version: 1.0.0
+  description: API for managing users
+
+paths:
+  /api/users:
+    post:
+      summary: Create a new user
+      description: Creates a new user account with the provided details
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+              properties:
+                name:
+                  type: string
+                  description: The user's full name
+                  example: "John Doe"
+                email:
+                  type: string
+                  format: email
+                  description: The user's email address (must be unique)
+                  example: "john.doe@example.com"
+                role:
+                  type: string
+                  enum: [admin, user]
+                  description: The user's role (optional, defaults to 'user')
+                  example: "user"
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: The unique identifier for the user
+                    example: "123e4567-e89b-12d3-a456-426614174000"
+                  name:
+                    type: string
+                    description: The user's full name
+                    example: "John Doe"
+                  email:
+                    type: string
+                    format: email
+                    description: The user's email address
+                    example: "john.doe@example.com"
+                  role:
+                    type: string
+                    description: The user's role
+                    example: "user"
+                  createdAt:
+                    type: string
+                    format: date-time
+                    description: ISO timestamp when the user was created
+                    example: "2023-01-15T10:30:00Z"
+        '400':
+          description: Bad request - validation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message describing the validation issue
+                    example: "Invalid email format"
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        field:
+                          type: string
+                          example: "email"
+                        message:
+                          type: string
+                          example: "Must be a valid email address"
+        '409':
+          description: Conflict - email already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message describing the conflict
+                    example: "Email address already exists"
+                  field:
+                    type: string
+                    description: The field that caused the conflict
+                    example: "email"

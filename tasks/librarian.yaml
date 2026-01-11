@@ -1,0 +1,208 @@
+agent: librarian
+description: Documentation lookup, finding examples, research synthesis for DevOps tools
+
+tasks:
+  - id: librarian-k8s-hpa
+    category: documentation
+    prompt: |
+      How do I set up Horizontal Pod Autoscaler in Kubernetes based on custom metrics?
+      Give me a concise implementation guide with YAML examples.
+    scoring:
+      - name: accuracy
+        weight: 0.4
+        rubric:
+          0: Information is incorrect
+          1: Partially correct with errors
+          2: Mostly correct
+          3: Fully accurate with metrics-server/prometheus-adapter mention
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing major steps
+          1: Covers basics only
+          2: Covers HPA resource, metrics source, scaling behavior
+          3: Complete with custom metrics adapter setup and testing approach
+      - name: code-quality
+        weight: 0.3
+        rubric:
+          0: No YAML or broken YAML
+          1: YAML with issues
+          2: Working YAML examples
+          3: Production-quality YAML with best practices (stabilization windows, behavior)
+
+  - id: librarian-nix-flake
+    category: documentation
+    prompt: |
+      How do I create a Nix flake for a Go project with development tools (gopls, golangci-lint)?
+      Include direnv integration.
+    scoring:
+      - name: accuracy
+        weight: 0.4
+        rubric:
+          0: Major factual errors
+          1: Some inaccuracies
+          2: Mostly accurate
+          3: Fully accurate flake.nix structure
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing major components
+          1: Basic flake only
+          2: Includes devShell with tools
+          3: Complete with .envrc, flake.lock explanation, and shell hook
+      - name: code-quality
+        weight: 0.3
+        rubric:
+          0: No code or broken code
+          1: Code with issues
+          2: Working flake
+          3: Idiomatic Nix with proper inputs and outputs
+
+  - id: librarian-golang-context
+    category: documentation
+    prompt: |
+      When and how should I use context.Context in Go for HTTP handlers and database calls?
+      Include timeout and cancellation patterns.
+    scoring:
+      - name: accuracy
+        weight: 0.4
+        rubric:
+          0: Incorrect information
+          1: Partially correct
+          2: Mostly correct
+          3: Accurate for all patterns
+      - name: use-cases
+        weight: 0.35
+        rubric:
+          0: No use-case guidance
+          1: Vague guidance
+          2: Clear patterns for HTTP and DB
+          3: Detailed scenarios with request-scoped values, timeouts, cancellation
+      - name: code-quality
+        weight: 0.25
+        rubric:
+          0: No code
+          1: Basic examples
+          2: Good examples
+          3: Production patterns with error handling and cleanup
+
+  - id: librarian-docker-layer-cache
+    category: research
+    prompt: |
+      How does Docker layer caching work and how can I optimize my Dockerfile for faster CI builds?
+      My current builds take 10+ minutes.
+    scoring:
+      - name: accuracy
+        weight: 0.4
+        rubric:
+          0: Incorrect explanation
+          1: Vague or partially correct
+          2: Correct high-level explanation
+          3: Accurate with cache invalidation details
+      - name: depth
+        weight: 0.3
+        rubric:
+          0: Surface only
+          1: Basic mechanism explained
+          2: Good depth (COPY ordering, multi-stage, buildkit)
+          3: Deep (buildkit cache mounts, CI-specific caching strategies, registry cache)
+      - name: actionable
+        weight: 0.3
+        rubric:
+          0: No actionable advice
+          1: Generic advice
+          2: Specific optimization strategies
+          3: Concrete before/after Dockerfile examples
+
+  - id: librarian-helm-vs-kustomize
+    category: research
+    prompt: |
+      What are the differences between Helm and Kustomize for managing Kubernetes manifests?
+      We have 5 environments (dev, staging, prod, etc.) with slight config differences.
+    scoring:
+      - name: accuracy
+        weight: 0.4
+        rubric:
+          0: Major factual errors
+          1: Some inaccuracies
+          2: Mostly accurate
+          3: Fully accurate comparison
+      - name: comparison-depth
+        weight: 0.3
+        rubric:
+          0: No real comparison
+          1: Surface-level comparison
+          2: Good comparison of key features
+          3: Deep comparison (templating vs patching, dependency management, GitOps fit)
+      - name: recommendation
+        weight: 0.3
+        rubric:
+          0: No recommendation
+          1: Recommendation without context
+          2: Context-aware recommendation for multi-env
+          3: Nuanced recommendation considering team expertise and tooling
+
+  - id: librarian-nix-cve
+    category: research
+    prompt: |
+      Our security scanner flagged CVE-2024-3094 (xz backdoor). We need to:
+
+      1. Determine if our flake.lock pins a vulnerable version
+      2. Find authoritative sources for tracking nixpkgs CVE status
+      3. Understand how quickly nixpkgs typically patches critical CVEs
+
+      What resources should we consult and how do we check our exposure?
+    scoring:
+      - name: sources
+        weight: 0.4
+        rubric:
+          0: Generic CVE databases only, no Nix-specific sources
+          1: Mentions nixpkgs issues/PRs
+          2: Good - NixOS security tracker, discourse, specific issue links
+          3: Excellent - security@nixos.org, repology, hydra build status, discourse
+      - name: methodology
+        weight: 0.4
+        rubric:
+          0: No concrete steps
+          1: Vague instructions
+          2: Usable steps to check flake.lock
+          3: Precise commands - nix flake metadata, grep lock, nix why-depends
+      - name: context
+        weight: 0.2
+        rubric:
+          0: No understanding of nixpkgs security process
+          1: Basic awareness
+          2: Understands staging/unstable/stable flow
+          3: Nuanced - backports, zero-hydra-failures, timeline expectations
+
+  - id: librarian-dockertools-options
+    category: documentation
+    prompt: |
+      A team member asks: "What's the difference between all these dockerTools functions? I see buildImage, buildLayeredImage, streamLayeredImage, pullImage, and shadowSetup everywhere."
+
+      Create a quick reference explaining:
+      - What each function does
+      - When to use each one
+      - Links to authoritative documentation
+    scoring:
+      - name: accuracy
+        weight: 0.5
+        rubric:
+          0: Incorrect descriptions
+          1: Partially correct, major gaps
+          2: Accurate for main functions
+          3: Precisely correct including subtle differences (streaming, layers, OCI vs Docker)
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Covers only 1-2 functions
+          1: Covers main three
+          2: Covers all mentioned functions
+          3: Comprehensive including fakeNss, shadowSetup, contents vs copyToRoot
+      - name: usefulness
+        weight: 0.2
+        rubric:
+          0: Would mislead a user
+          1: Correct but hard to apply
+          2: Clear guidance on when to use each
+          3: Decision matrix or flowchart, with working examples

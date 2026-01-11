@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editorial Grid Layout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #e0e0e0;
+            --accent-color: #d4ff00; /* Acid Green for brutalist touch */
+            --card-bg: #0f0f0f;
+            --border-color: #2a2a2a;
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'Manrope', sans-serif;
+            --spacing-unit: 1.5rem;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        header {
+            max-width: 1800px;
+            margin: 0 auto 4rem auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 800;
+            line-height: 0.9;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (min-width: 600px) {
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1000px) {
+            .card-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .card-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .card:hover {
+            border-color: #555;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .card-image-wrapper {
+            width: 100%;
+            padding-top: 120%;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: grayscale(100%);
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.05);
+            filter: grayscale(0%);
+        }
+
+        .card-content {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .card-meta {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+            color: white;
+        }
+
+        .card-description {
+            font-size: 0.95rem;
+            color: #999;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .card-button {
+            margin-top: auto;
+            align-self: flex-start;
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 1rem 2rem;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .card-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: white;
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .card:hover .card-button {
+            border-color: white;
+            color: black;
+        }
+
+        .card:hover .card-button::before {
+            width: 100%;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    
+    <header>
+        <h1>Artifacts</h1>
+        <p class="subtitle">A curated collection of digital ephemera exploring the intersection of brutalism and modern interface design.</p>
+    </header>
+
+    <main class="card-grid">
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/26/600/800" alt="Abstract architectural details" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 01</div>
+                    <h2 class="card-title">Found Objects</h2>
+                    <p class="card-description">Exploring the texture of everyday items when viewed through a macro lens. A study in unexpected forms.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/48/600/800" alt="Dark moody landscape" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 02</div>
+                    <h2 class="card-title">Nordic Silence</h2>
+                    <p class="card-description">The vast emptiness of the northern landscapes captured in high contrast monochrome.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/58/600/800" alt="Lighthouse architecture" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 03</div>
+                    <h2 class="card-title">Verticality</h2>
+                    <p class="card-description">Architecture that defies gravity. Structures reaching for the sky in urban environments.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/103/600/800" alt="Nature close up" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 04</div>
+                    <h2 class="card-title">Organic Flow</h2>
+                    <p class="card-description">Patterns found in nature that mimic digital algorithms. The bridge between biology and code.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/164/600/800" alt="Urban exploration" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 05</div>
+                    <h2 class="card-title">Urban Decay</h2>
+                    <p class="card-description">The beauty of aging infrastructure. Rust, concrete, and the reclamation of nature.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/201/600/800" alt="Tech workspace" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 06</div>
+                    <h2 class="card-title">Digital Workspace</h2>
+                    <p class="card-description">Minimalist setups for maximum clarity. The tools that shape our digital reality.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/250/600/800" alt="Camera lens" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 07</div>
+                    <h2 class="card-title">The Observer</h2>
+                    <p class="card-description">Through the lens looking back. Reflections on surveillance and photography.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-image-wrapper">
+                <img src="https://picsum.photos/id/366/600/800" alt="Abstract texture" class="card-image">
+            </div>
+            <div class="card-content">
+                <div>
+                    <div class="card-meta">Collection 08</div>
+                    <h2 class="card-title">Analog Noise</h2>
+                    <p class="card-description">Grain, dust, and scratches. The imperfections that give analog media its soul.</p>
+                </div>
+                <button class="card-button">View Details</button>
+            </div>
+        </article>
+    </main>
+</body>
+</html>

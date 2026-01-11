@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-01-04T13:10:00Z",
+  "judge": "google/gemini-2.5-flash",
+  "benchmark_type": "quick (1 task per agent)",
+  "results": {
+    "opencode/big-pickle": {
+      "oracle": { "score": 0.90, "time_seconds": 17.9 },
+      "librarian": { "score": 0.67, "time_seconds": 24.4 },
+      "explore": { "score": 1.00, "time_seconds": 18.6 },
+      "frontend-ui-ux-engineer": { "score": 0.00, "time_seconds": 53.0 },
+      "document-writer": { "score": 0.82, "time_seconds": 11.2 },
+      "average": 0.68
+    },
+    "opencode/grok-code": {
+      "oracle": { "score": 0.90, "time_seconds": 6.6 },
+      "librarian": { "score": 0.80, "time_seconds": 12.2 },
+      "explore": { "score": 0.33, "time_seconds": 6.8 },
+      "frontend-ui-ux-engineer": { "score": 0.77, "time_seconds": 12.8 },
+      "document-writer": { "score": 1.00, "time_seconds": 7.8 },
+      "average": 0.76
+    },
+    "opencode/minimax-m2.1-free": {
+      "oracle": { "score": 1.00, "time_seconds": 16.1 },
+      "librarian": { "score": 1.00, "time_seconds": 13.2 },
+      "explore": { "score": 0.80, "time_seconds": 8.9 },
+      "frontend-ui-ux-engineer": { "score": 0.83, "time_seconds": 12.1 },
+      "document-writer": { "score": 0.92, "time_seconds": 18.0 },
+      "average": 0.91
+    },
+    "opencode/gpt-5-nano": {
+      "oracle": { "score": 1.00, "time_seconds": 13.7 },
+      "librarian": { "score": 0.00, "time_seconds": 25.3, "note": "judge JSON parse failure" },
+      "explore": { "score": 0.87, "time_seconds": 10.4 },
+      "frontend-ui-ux-engineer": { "score": 0.83, "time_seconds": 20.1 },
+      "document-writer": { "score": 0.92, "time_seconds": 17.2 },
+      "average": 0.72
+    }
+  },
+  "recommendations": {
+    "oracle": "opencode/minimax-m2.1-free",
+    "librarian": "opencode/minimax-m2.1-free",
+    "explore": "opencode/big-pickle",
+    "frontend-ui-ux-engineer": "opencode/minimax-m2.1-free",
+    "document-writer": "opencode/grok-code"
+  },
+  "recommended_config": {
+    "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
+    "google_auth": false,
+    "agents": {
+      "oracle": { "model": "opencode/minimax-m2.1-free" },
+      "librarian": { "model": "opencode/minimax-m2.1-free" },
+      "explore": { "model": "opencode/big-pickle" },
+      "frontend-ui-ux-engineer": { "model": "opencode/minimax-m2.1-free" },
+      "document-writer": { "model": "opencode/grok-code" },
+      "multimodal-looker": { "model": "google/gemini-3-flash-preview" }
+    }
+  }
+}

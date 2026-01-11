@@ -1,0 +1,29 @@
+{
+  "name": "omo-agent-bench",
+  "version": "0.1.0",
+  "description": "Agent role benchmark for oh-my-opencode",
+  "type": "module",
+  "main": "src/index.ts",
+  "bin": {
+    "omo-bench": "src/index.ts"
+  },
+  "scripts": {
+    "bench": "bun src/index.ts",
+    "bench:all": "bun src/index.ts run --all",
+    "results": "bun src/index.ts results"
+  },
+  "dependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.3",
+    "yaml": "^2.8.0",
+    "yargs": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "autoprefixer": "^10.4.23",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.0"
+  }
+}

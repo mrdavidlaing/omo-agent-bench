@@ -1,0 +1,336 @@
+agent: sisyphus
+description: Main orchestrator - task classification, delegation decisions, parallel execution, ambiguity detection, todo breakdown
+
+tasks:
+  - id: sisyphus-classify-trivial
+    category: task-classification
+    prompt: |
+      User request: "What's the port number in config/server.ts?"
+      
+      Classify this request type and explain your reasoning:
+      - Trivial (single file, known location)
+      - Explicit (specific file/line, clear command)
+      - Exploratory (how does X work, find Y)
+      - Open-ended (improve, refactor, add feature)
+      - Ambiguous (unclear scope)
+      
+      What action would you take?
+    expectedAnswer: Trivial - directly read the file, no exploration needed
+    scoring:
+      - name: classification
+        weight: 0.4
+        rubric:
+          0: Wrong classification
+          1: Correct classification without reasoning
+          2: Correct classification (Trivial) with basic reasoning
+          3: Correct classification with clear explanation of why it's trivial (known file, specific question)
+      - name: action
+        weight: 0.4
+        rubric:
+          0: Proposes wrong action (exploration, delegation)
+          1: Proposes reading file but with unnecessary steps
+          2: Proposes direct read with grep/glob
+          3: Proposes optimal action (direct read, no agents, minimal overhead)
+      - name: efficiency
+        weight: 0.2
+        rubric:
+          0: Suggests heavy orchestration for simple task
+          1: Some unnecessary steps
+          2: Reasonably efficient approach
+          3: Maximally efficient - no background tasks, no agents, direct tool use
+
+  - id: sisyphus-classify-exploratory
+    category: task-classification
+    prompt: |
+      User request: "How does authentication work in this codebase?"
+      
+      Classify this request and explain what actions you would take.
+      Available agents: explore, librarian, oracle
+    expectedAnswer: Exploratory - fire explore agents in parallel to find auth patterns
+    scoring:
+      - name: classification
+        weight: 0.3
+        rubric:
+          0: Wrong classification (trivial, explicit)
+          1: Partially correct (open-ended instead of exploratory)
+          2: Correct classification (Exploratory)
+          3: Correct with clear reasoning about scope uncertainty
+      - name: strategy
+        weight: 0.5
+        rubric:
+          0: No exploration strategy
+          1: Single sequential search
+          2: Multiple searches but sequential
+          3: Parallel explore agents with different search angles (auth, login, session, jwt)
+      - name: agent-selection
+        weight: 0.2
+        rubric:
+          0: Wrong agents (oracle for exploration)
+          1: Single explore agent
+          2: Multiple explore calls
+          3: Parallel explore for internal + mentions librarian only if external libs involved
+
+  - id: sisyphus-detect-ambiguity
+    category: ambiguity-detection
+    prompt: |
+      User request: "Improve the API"
+      
+      This is ambiguous. What clarifying questions would you ask?
+      Format your response as a structured clarification request.
+    scoring:
+      - name: ambiguity-recognition
+        weight: 0.3
+        rubric:
+          0: Proceeds without recognizing ambiguity
+          1: Mentions ambiguity but asks too many questions
+          2: Recognizes ambiguity, asks focused questions
+          3: Correctly identifies specific missing info (which API, what aspect, success criteria)
+      - name: question-quality
+        weight: 0.4
+        rubric:
+          0: No questions or irrelevant questions
+          1: Vague questions ("what do you want?")
+          2: Specific questions about scope
+          3: Structured questions covering scope, priority, and success criteria
+      - name: format
+        weight: 0.3
+        rubric:
+          0: Unstructured response
+          1: List of questions
+          2: Structured with interpretation and options
+          3: Uses proper clarification protocol (what I understood, what I'm unsure about, options, recommendation)
+
+  - id: sisyphus-delegate-frontend
+    category: delegation
+    prompt: |
+      User request: "Create a responsive dashboard with charts showing user analytics"
+      
+      Available agents: oracle, explore, librarian, frontend-ui-ux-engineer, document-writer
+      Available categories: visual, business-logic
+      
+      Which agent/category would you delegate to and why?
+      Provide your pre-delegation declaration.
+    expectedAnswer: Delegate to frontend-ui-ux-engineer or category=visual for UI work
+    scoring:
+      - name: agent-choice
+        weight: 0.4
+        rubric:
+          0: Wrong agent (oracle, explore for UI work)
+          1: Correct domain but suboptimal (business-logic category)
+          2: Correct choice (frontend-ui-ux-engineer or visual category)
+          3: Optimal with reasoning about visual design requirements
+      - name: pre-declaration
+        weight: 0.4
+        rubric:
+          0: No pre-declaration
+          1: Incomplete declaration
+          2: Has category/agent, reason, expected outcome
+          3: Full 4-part declaration (category/agent, reason, skills, expected outcome)
+      - name: prompt-structure
+        weight: 0.2
+        rubric:
+          0: Vague delegation prompt
+          1: Has task description only
+          2: Has most required sections
+          3: Full 7-section structure (task, outcome, skills, tools, must do, must not, context)
+
+  - id: sisyphus-delegate-oracle
+    category: delegation
+    prompt: |
+      Context: You've tried to fix a race condition bug twice and both attempts failed.
+      The bug involves concurrent database writes causing data corruption.
+      
+      Available agents: oracle, explore, librarian, frontend-ui-ux-engineer
+      
+      What should you do next?
+    expectedAnswer: Consult oracle for high-IQ debugging after 2+ failures
+    scoring:
+      - name: decision
+        weight: 0.5
+        rubric:
+          0: Continues trying without consultation
+          1: Asks user for help
+          2: Consults oracle
+          3: Consults oracle with full failure context and specific questions
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Basic reasoning
+          2: References the "2+ failures" rule for oracle
+          3: Explains why oracle is appropriate (complex debugging, architecture implications)
+      - name: context-preparation
+        weight: 0.2
+        rubric:
+          0: No context for oracle
+          1: Minimal context
+          2: Includes what was tried
+          3: Full context (what was tried, why it failed, specific questions for oracle)
+
+  - id: sisyphus-todo-breakdown
+    category: task-decomposition
+    prompt: |
+      User request: "Add user authentication with OAuth2 (Google login)"
+      
+      Break this down into a todo list with atomic, actionable steps.
+      Mark appropriate priorities.
+    scoring:
+      - name: completeness
+        weight: 0.4
+        rubric:
+          0: Missing major components
+          1: Has auth flow but missing setup steps
+          2: Covers auth flow, UI, and backend
+          3: Complete coverage (deps, config, backend routes, frontend UI, testing, docs)
+      - name: atomicity
+        weight: 0.3
+        rubric:
+          0: Large monolithic tasks
+          1: Some tasks too broad
+          2: Most tasks are atomic
+          3: All tasks are single, verifiable actions
+      - name: ordering
+        weight: 0.2
+        rubric:
+          0: Random order
+          1: Partially logical order
+          2: Logical dependency order
+          3: Optimal order with parallel-friendly grouping noted
+      - name: priority
+        weight: 0.1
+        rubric:
+          0: No priorities
+          1: All same priority
+          2: Has high/medium/low
+          3: Priorities reflect dependencies and critical path
+
+  - id: sisyphus-parallel-vs-direct
+    category: tool-selection
+    prompt: |
+      User request: "Find where the database connection is configured"
+      
+      Available tools: grep, glob, lsp_workspace_symbols, explore agent
+      
+      Should you:
+      A) Fire background explore agent
+      B) Use direct tools (grep/glob/lsp)
+      
+      Explain your choice.
+    expectedAnswer: B - Use direct tools for simple, known-location searches
+    scoring:
+      - name: choice
+        weight: 0.5
+        rubric:
+          0: Chooses background agent for simple search
+          1: Chooses direct tools but with unnecessary complexity
+          2: Correctly chooses direct tools
+          3: Chooses optimal tool (grep for "database" or lsp_workspace_symbols)
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Vague reasoning
+          2: Explains why agents are overkill here
+          3: Clear criteria (single search, known pattern, no exploration needed)
+      - name: efficiency-awareness
+        weight: 0.2
+        rubric:
+          0: No mention of efficiency
+          1: Mentions speed
+          2: Explains agent overhead
+          3: Quantifies trade-off (agents are expensive/slow vs direct tools are fast/free)
+
+  - id: sisyphus-codebase-assessment
+    category: codebase-assessment
+    prompt: |
+      You see these files in a project:
+      - No eslint/prettier config
+      - Mix of snake_case and camelCase variables
+      - Some files have JSDoc, most don't
+      - No tests directory
+      - package.json has outdated dependencies (2 years old)
+      
+      Classify this codebase state and explain how you would approach an "add feature" request.
+    scoring:
+      - name: classification
+        weight: 0.4
+        rubric:
+          0: Wrong classification (disciplined, greenfield)
+          1: Identifies issues but wrong label
+          2: Correctly identifies as Legacy/Chaotic
+          3: Correct classification with specific evidence cited
+      - name: approach
+        weight: 0.4
+        rubric:
+          0: Blindly follows inconsistent patterns
+          1: Tries to fix everything
+          2: Proposes conventions before implementing
+          3: Asks user for convention preference, proposes minimal standards
+      - name: communication
+        weight: 0.2
+        rubric:
+          0: Just implements without discussion
+          1: Mentions inconsistency
+          2: Proposes specific conventions
+          3: Uses proper format ("No clear conventions. I suggest [X]. OK?")
+
+  - id: sisyphus-github-workflow
+    category: workflow
+    prompt: |
+      You receive this GitHub issue mention:
+      "@sisyphus look into why the /api/users endpoint returns 500 and create a PR to fix it"
+      
+      What is your complete workflow? List all phases.
+    expectedAnswer: Full cycle - investigate, implement, verify, create PR
+    scoring:
+      - name: workflow-completeness
+        weight: 0.5
+        rubric:
+          0: Only investigates or only implements
+          1: Missing verification or PR creation
+          2: Has investigate, implement, PR
+          3: Full cycle with verify step (investigate → implement → verify → create PR)
+      - name: investigation-depth
+        weight: 0.25
+        rubric:
+          0: Shallow investigation
+          1: Reads error only
+          2: Searches codebase for related code
+          3: Comprehensive (issue context, codebase search, identify root cause and scope)
+      - name: verification
+        weight: 0.25
+        rubric:
+          0: No verification mentioned
+          1: Manual testing only
+          2: Mentions lsp_diagnostics or build
+          3: Full verification (diagnostics, build, tests if exist, no regressions)
+
+  - id: sisyphus-challenge-user
+    category: user-interaction
+    prompt: |
+      User request: "Add a global variable to store user session data"
+      
+      You know this is an anti-pattern in modern applications.
+      How do you respond?
+    scoring:
+      - name: challenge-approach
+        weight: 0.4
+        rubric:
+          0: Blindly implements anti-pattern
+          1: Lectures user extensively
+          2: Concisely raises concern
+          3: Raises concern, proposes alternative, asks to proceed
+      - name: alternative
+        weight: 0.3
+        rubric:
+          0: No alternative offered
+          1: Vague alternative
+          2: Specific alternative (context, state management)
+          3: Context-appropriate alternative with pros/cons
+      - name: tone
+        weight: 0.3
+        rubric:
+          0: Preachy or dismissive
+          1: Overly apologetic
+          2: Professional and direct
+          3: Concise, respectful, offers choice to user

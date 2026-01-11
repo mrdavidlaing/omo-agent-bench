@@ -1,0 +1,199 @@
+agent: infrastructure-engineer
+description: Infrastructure as Code generation, Kubernetes manifests, CI/CD pipelines
+
+tasks:
+  - id: infra-k8s-deployment
+    category: manifest-generation
+    prompt: |
+      Create a Kubernetes Deployment and Service for a Go web application with:
+      - 3 replicas
+      - Resource limits (256Mi memory, 100m CPU)
+      - Liveness and readiness probes on /healthz
+      - Environment variables from a ConfigMap named "app-config"
+      - Secrets mounted from "app-secrets" for DATABASE_URL
+    scoring:
+      - name: correctness
+        weight: 0.35
+        rubric:
+          0: Invalid YAML or wrong resource types
+          1: Basic deployment without all requirements
+          2: Most requirements met
+          3: All requirements correctly implemented
+      - name: best-practices
+        weight: 0.35
+        rubric:
+          0: No best practices
+          1: Some best practices
+          2: Good practices (labels, selectors, probe config)
+          3: Production-ready (security context, pod disruption budget mention)
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing major components
+          1: Deployment only
+          2: Deployment and Service
+          3: Complete with proper labeling and annotations
+
+  - id: infra-dockerfile-go
+    category: dockerfile
+    prompt: |
+      Write a multi-stage Dockerfile for a Go application that:
+      - Uses Go 1.22
+      - Builds a statically linked binary
+      - Results in a minimal runtime image (distroless or scratch)
+      - Runs as non-root user
+      - The binary is at cmd/server/main.go
+    scoring:
+      - name: correctness
+        weight: 0.35
+        rubric:
+          0: Broken Dockerfile
+          1: Single-stage or inefficient build
+          2: Multi-stage with static binary
+          3: Optimal multi-stage with all requirements
+      - name: security
+        weight: 0.35
+        rubric:
+          0: No security considerations
+          1: Basic (non-latest tags)
+          2: Good (non-root, minimal base)
+          3: Excellent (distroless/scratch, no shell, proper permissions)
+      - name: efficiency
+        weight: 0.3
+        rubric:
+          0: Poor layer caching
+          1: Basic structure
+          2: Good caching (deps first)
+          3: Optimal (go mod download separate, CGO_ENABLED=0)
+
+  - id: infra-github-actions
+    category: ci-cd
+    prompt: |
+      Create a GitHub Actions workflow for a Go project that:
+      - Runs on push to main and pull requests
+      - Runs tests with coverage
+      - Runs golangci-lint
+      - Builds and pushes Docker image to ghcr.io on main branch only
+      - Uses proper caching for Go modules
+    scoring:
+      - name: correctness
+        weight: 0.35
+        rubric:
+          0: Invalid workflow syntax
+          1: Basic workflow missing requirements
+          2: Most requirements implemented
+          3: All requirements correctly implemented
+      - name: best-practices
+        weight: 0.35
+        rubric:
+          0: No best practices
+          1: Some (actions/checkout)
+          2: Good (caching, specific versions)
+          3: Excellent (reusable workflows, matrix, concurrency)
+      - name: security
+        weight: 0.3
+        rubric:
+          0: No security considerations
+          1: Basic (GITHUB_TOKEN)
+          2: Good (permissions, pinned actions)
+          3: Excellent (OIDC for registry, minimal permissions)
+
+  - id: infra-nix-flake
+    category: nix
+    prompt: |
+      Create a Nix flake for a Go project development environment with:
+      - Go 1.22
+      - gopls, golangci-lint, delve for debugging
+      - Docker and kubectl for deployment testing
+      - A shell hook that sets GOPATH
+      - direnv integration (.envrc file)
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Invalid Nix syntax
+          1: Basic flake missing tools
+          2: Most tools included
+          3: All requirements with proper structure
+      - name: idiomaticity
+        weight: 0.3
+        rubric:
+          0: Non-idiomatic Nix
+          1: Basic structure
+          2: Good flake patterns
+          3: Idiomatic (proper inputs, outputs, pkgs usage)
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing .envrc
+          1: Basic flake only
+          2: Flake with shell hook
+          3: Complete with .envrc and shell customization
+
+  - id: infra-bash-deploy
+    category: scripting
+    prompt: |
+      Write a bash deployment script that:
+      - Takes environment (dev/staging/prod) as argument
+      - Validates the argument
+      - Uses kubectl to apply manifests from k8s/$ENV/ directory
+      - Waits for rollout to complete
+      - Has proper error handling (set -euo pipefail)
+      - Supports --dry-run flag
+    scoring:
+      - name: correctness
+        weight: 0.35
+        rubric:
+          0: Broken script
+          1: Basic script missing features
+          2: Most features implemented
+          3: All requirements met
+      - name: error-handling
+        weight: 0.35
+        rubric:
+          0: No error handling
+          1: Basic (set -e only)
+          2: Good (set -euo pipefail, arg validation)
+          3: Excellent (trap cleanup, meaningful error messages)
+      - name: usability
+        weight: 0.3
+        rubric:
+          0: Hard to use
+          1: Basic usage
+          2: Good (help message, dry-run)
+          3: Excellent (colors, progress, confirmation prompts)
+
+  - id: infra-gha-nix-docker
+    category: ci-cd
+    prompt: |
+      Write a GitHub Actions workflow that:
+
+      1. Builds a container image using `nix build .#docker-image`
+      2. Uses Cachix for Nix binary caching (assume CACHIX_AUTH_TOKEN secret exists)
+      3. Loads and pushes to GHCR on main branch
+      4. On PRs, just builds and reports image size
+      5. Tags images with git SHA and "latest" on main
+
+      Optimize for CI speed and reliability.
+    scoring:
+      - name: correctness
+        weight: 0.4
+        rubric:
+          0: Workflow wouldn't run
+          1: Runs but missing major requirements
+          2: Meets requirements with minor issues
+          3: Complete, correct workflow meeting all requirements
+      - name: optimization
+        weight: 0.3
+        rubric:
+          0: No caching consideration
+          1: Basic Cachix setup
+          2: Good - Cachix + magic-nix-cache or GHA cache
+          3: Excellent - layered caching, conditional steps, minimal rebuilds
+      - name: best-practices
+        weight: 0.3
+        rubric:
+          0: Security issues (hardcoded secrets, excessive permissions)
+          1: Basic workflow, no clear issues
+          2: Good permissions, proper conditionals
+          3: Excellent - minimal permissions, reusable workflow, clear job separation

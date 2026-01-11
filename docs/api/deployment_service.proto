@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package deployment.v1;
+
+// Service for managing application deployments across various environments.
+service DeploymentService {
+  // Initiates a new deployment for an application.
+  // Returns immediately after the deployment is successfully queued.
+  rpc Deploy(DeployRequest) returns (DeployResponse);
+
+  // Retrieves real-time status updates for a deployment.
+  // This is a server-streaming RPC that remains open until the deployment
+  // reaches a terminal state (SUCCESS/FAILED) or the client disconnects.
+  rpc GetStatus(StatusRequest) returns (stream StatusUpdate);
+
+  // Rolls back an application to a previously stable version.
+  // Reverts both the code version and its associated configuration.
+  rpc Rollback(RollbackRequest) returns (RollbackResponse);
+}
+
+// Request parameters for initiating a deployment.
+message DeployRequest {
+  // The unique name of the application to be deployed.
+  string app_name = 1;
+
+  // The specific version tag, commit hash, or build ID to deploy.
+  string version = 2;
+
+  // The target environment for the deployment (e.g., "production", "staging").
+  string environment = 3;
+
+  // Configuration key-value pairs that override the default settings for this deployment.
+  map<string, string> config_overrides = 4;
+}
+
+// Placeholder messages for incomplete definitions
+message DeployResponse {}
+message StatusRequest {}
+message StatusUpdate {}
+message RollbackRequest {}
+message RollbackResponse {}

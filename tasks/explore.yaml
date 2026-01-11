@@ -1,0 +1,232 @@
+agent: explore
+description: Codebase grep, pattern matching, file discovery for DevOps codebases
+
+tasks:
+  - id: explore-find-entrypoint-go
+    category: pattern-recognition
+    prompt: |
+      Given this Go project structure, where is the main application entry point?
+      ```
+      cmd/
+        server/
+          main.go
+        worker/
+          main.go
+        cli/
+          main.go
+      internal/
+        api/
+          handler.go
+          router.go
+        service/
+          user.go
+          auth.go
+        repository/
+          postgres.go
+      pkg/
+        logger/
+          logger.go
+        config/
+          config.go
+      go.mod
+      go.sum
+      Makefile
+      ```
+    expectedAnswer: cmd/server/main.go (for the server), cmd/worker/main.go (for worker), cmd/cli/main.go (for CLI)
+    scoring:
+      - name: accuracy
+        weight: 0.5
+        rubric:
+          0: Wrong location
+          1: Identifies cmd/ but not specific entry points
+          2: Identifies all three main.go files
+          3: Identifies all with explanation of Go project layout convention
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Weak reasoning
+          2: Good reasoning (Go convention)
+          3: Expert reasoning (cmd/ pattern, internal/ vs pkg/)
+      - name: context
+        weight: 0.2
+        rubric:
+          0: No context
+          1: Basic context
+          2: Explains which binary for which purpose
+          3: Comprehensive understanding of monorepo Go structure
+
+  - id: explore-grep-bash-errors
+    category: tool-usage
+    prompt: |
+      What grep/ripgrep pattern would find all bash scripts that don't have proper error handling (missing set -e or set -euo pipefail)?
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Pattern doesn't work
+          1: Catches some cases
+          2: Correct inverse grep approach
+          3: Handles both set -e and set -euo pipefail variants
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Very limited
+          1: Covers basic case
+          2: Covers common scenarios
+          3: Handles edge cases (set -o errexit, multiline)
+      - name: explanation
+        weight: 0.2
+        rubric:
+          0: No explanation
+          1: Basic explanation
+          2: Clear explanation of approach
+          3: Explains regex with practical examples
+
+  - id: explore-find-k8s-resources
+    category: codebase-navigation
+    prompt: |
+      In a typical GitOps repository, list the common places to look for Kubernetes deployment manifests, in order of likelihood.
+    scoring:
+      - name: completeness
+        weight: 0.5
+        rubric:
+          0: Missing major locations
+          1: Lists 1-2 locations
+          2: Lists 3-4 locations
+          3: Comprehensive (k8s/, manifests/, deploy/, charts/, bases/, overlays/, etc.)
+      - name: ordering
+        weight: 0.3
+        rubric:
+          0: No ordering or wrong order
+          1: Partially correct order
+          2: Good ordering by convention
+          3: Perfect ordering with reasoning (Kustomize vs Helm vs raw manifests)
+      - name: context
+        weight: 0.2
+        rubric:
+          0: No context
+          1: Basic context
+          2: Good context (GitOps tools like ArgoCD, Flux)
+          3: Expert context (environment overlays, app-of-apps pattern)
+
+  - id: explore-nix-derivation
+    category: pattern-recognition
+    prompt: |
+      Given this Nix flake structure, where would you find the package build definition?
+      ```
+      flake.nix
+      flake.lock
+      nix/
+        packages/
+          default.nix
+          myapp.nix
+        modules/
+          base.nix
+          services.nix
+        overlays/
+          default.nix
+      src/
+        main.go
+      ```
+    expectedAnswer: nix/packages/myapp.nix (or nix/packages/default.nix which likely imports it)
+    scoring:
+      - name: accuracy
+        weight: 0.5
+        rubric:
+          0: Wrong location
+          1: Identifies nix/ but not specific file
+          2: Identifies nix/packages/myapp.nix
+          3: Identifies myapp.nix and explains default.nix aggregation pattern
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Weak reasoning
+          2: Good reasoning (Nix conventions)
+          3: Expert reasoning (flake outputs, packages vs modules vs overlays)
+      - name: alternatives
+        weight: 0.2
+        rubric:
+          0: No alternatives
+          1: Mentions one alternative
+          2: Mentions overlays as possible location
+          3: Comprehensive explanation of where derivations can be defined
+
+  - id: explore-ast-pattern-go
+    category: tool-usage
+    prompt: |
+      Write an ast-grep pattern to find all Go functions that return an error but don't wrap it with context (e.g., fmt.Errorf or errors.Wrap).
+    scoring:
+      - name: correctness
+        weight: 0.6
+        rubric:
+          0: Pattern doesn't work
+          1: Partially correct syntax
+          2: Correct pattern for error returns
+          3: Pattern that distinguishes wrapped vs unwrapped errors
+      - name: explanation
+        weight: 0.25
+        rubric:
+          0: No explanation
+          1: Basic explanation
+          2: Clear explanation
+          3: Detailed with Go error handling best practices
+      - name: alternatives
+        weight: 0.15
+        rubric:
+          0: No alternatives
+          1: Mentions one alternative
+          2: Mentions golangci-lint errcheck/wrapcheck
+          3: Comprehensive tooling comparison for error handling linting
+
+  - id: explore-nix-image-contents
+    category: analysis
+    prompt: |
+      Given this flake excerpt, determine what ends up in the final container image:
+
+      ```nix
+      packages.default = pkgs.dockerTools.buildLayeredImage {
+        name = "api-server";
+        contents = [
+          self.packages.${system}.api-binary
+          pkgs.cacert
+          pkgs.tzdata
+        ];
+        config.Cmd = [ "/bin/api-server" ];
+      };
+
+      packages.api-binary = pkgs.buildGoModule {
+        pname = "api-server";
+        src = ./.;
+        vendorHash = "sha256-...";
+        nativeBuildInputs = [ pkgs.pkg-config ];
+        buildInputs = [ pkgs.openssl ];
+      };
+      ```
+
+      1. What packages/files will be in the runtime image?
+      2. Will openssl be included? Why or why not?
+      3. How would you verify the image contents after building?
+    scoring:
+      - name: correctness
+        weight: 0.5
+        rubric:
+          0: Fundamentally misunderstands Nix closure model
+          1: Gets contents right but confused on buildInputs vs runtime
+          2: Correctly identifies runtime closure
+          3: Perfect - contents + runtime deps, buildInputs not included, explains why
+      - name: verification
+        weight: 0.3
+        rubric:
+          0: No verification approach
+          1: Suggests docker inspect only
+          2: Mentions nix-store -qR or nix path-info
+          3: Multiple approaches - nix path-info, dive, docker inspect, nix why-depends
+      - name: depth
+        weight: 0.2
+        rubric:
+          0: Surface-level only
+          1: Basic understanding
+          2: Shows understanding of Nix store model
+          3: Could explain closure, runtime vs build deps, NAR to image mapping

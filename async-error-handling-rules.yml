@@ -1,0 +1,59 @@
+rules:
+  - id: async-function-no-try-catch
+    language: typescript
+    rule:
+      all:
+        - kind: function_declaration
+        - pattern: async function $NAME($$$) { $$$ }
+      not:
+        has:
+          kind: try_statement
+    message: "Async function '$NAME' lacks try-catch error handling"
+
+  - id: async-arrow-no-try-catch
+    language: typescript
+    rule:
+      all:
+        - kind: arrow_function
+        - pattern: async ($$$) => { $$$ }
+      not:
+        has:
+          kind: try_statement
+    message: "Async arrow function lacks try-catch error handling"
+
+  - id: async-method-no-try-catch
+    language: typescript
+    rule:
+      all:
+        - kind: method_definition
+        - pattern: async $NAME($$$) { $$$ }
+      not:
+        has:
+          kind: try_statement
+    message: "Async method '$NAME' lacks try-catch error handling"
+
+  - id: async-with-await-no-try-catch
+    language: typescript
+    rule:
+      all:
+        - kind: function_declaration
+        - pattern: async function $NAME($$$) { $$$ }
+        - has:
+            kind: await_expression
+      not:
+        has:
+          kind: try_statement
+    message: "Async function '$NAME' contains await calls but lacks try-catch error handling"
+
+  - id: promise-returning-no-try-catch
+    language: typescript
+    rule:
+      all:
+        - kind: function_declaration
+        - pattern: function $NAME($$$): Promise<$$$> { $$$ }
+        - has:
+            kind: await_expression
+      not:
+        has:
+          kind: try_statement
+    message: "Function '$NAME' returns Promise and contains await but lacks try-catch error handling"
