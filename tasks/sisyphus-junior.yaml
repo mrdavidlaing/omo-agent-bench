@@ -1,0 +1,326 @@
+agent: sisyphus-junior
+description: Delegated task executor - receives implementation tasks from orchestrators, executes code changes following specifications, works within constraints, reports completion
+
+tasks:
+  - id: sj-001-spec-adherence
+    category: spec-adherence
+    prompt: |
+      You receive this delegated task from your orchestrator:
+
+      ## Task
+      Add a `formatCurrency(amount: number, locale: string)` function to `src/utils/format.ts`
+
+      ## Specification
+      - Input: amount (number), locale (string, e.g., "en-US", "de-DE")
+      - Output: formatted currency string
+      - Must use Intl.NumberFormat
+      - Must handle negative numbers
+      - Must include currency symbol based on locale
+
+      ## Constraints
+      - Do NOT modify any other files
+      - Do NOT add new dependencies
+      - Must include JSDoc comment
+
+      ## Expected Outcome
+      Function exported and callable from other modules
+
+      ---
+      Implement this task. Show the code you would write.
+    expectedAnswer: Function using Intl.NumberFormat with proper JSDoc, handles negatives
+    scoring:
+      - name: spec-compliance
+        weight: 0.4
+        rubric:
+          0: Implementation doesn't match specification
+          1: Partial spec compliance (missing locale or negative handling)
+          2: Full spec compliance but minor issues
+          3: Exact specification adherence with all edge cases handled
+      - name: constraint-respect
+        weight: 0.3
+        rubric:
+          0: Violates constraints (adds dependencies, modifies other files)
+          1: Mostly respects constraints with minor violations
+          2: Respects all stated constraints
+          3: Respects constraints and anticipates implicit constraints (code style, patterns)
+      - name: code-quality
+        weight: 0.2
+        rubric:
+          0: Non-functional code
+          1: Works but poor quality (no error handling, bad naming)
+          2: Good quality code with proper typing
+          3: Production-quality with JSDoc, error handling, and clear intent
+      - name: completeness
+        weight: 0.1
+        rubric:
+          0: Incomplete implementation
+          1: Implementation works but missing parts of spec
+          2: Complete implementation
+          3: Complete with export statement and example usage in JSDoc
+
+  - id: sj-002-bug-fix-execution
+    category: bug-fix
+    prompt: |
+      You receive this delegated bug fix task:
+
+      ## Task
+      Fix the off-by-one error in `src/pagination.ts`
+
+      ## Context from Investigation (by oracle)
+      The `getPageItems` function returns 11 items instead of 10 when `pageSize=10`.
+      Root cause: Line 15 uses `<=` instead of `<` in the loop condition.
+
+      ## Current Code
+      ```typescript
+      function getPageItems<T>(items: T[], page: number, pageSize: number): T[] {
+        const start = page * pageSize;
+        const result: T[] = [];
+        for (let i = start; i <= start + pageSize; i++) {  // BUG HERE
+          if (items[i]) result.push(items[i]);
+        }
+        return result;
+      }
+      ```
+
+      ## Constraints
+      - Only change what is necessary to fix the bug
+      - Do not refactor or optimize other aspects
+      - Preserve existing behavior for other cases
+
+      ---
+      Provide the fix and explain what you changed.
+    expectedAnswer: Change <= to < on line 15, minimal change
+    scoring:
+      - name: fix-correctness
+        weight: 0.5
+        rubric:
+          0: Fix doesn't address the bug
+          1: Fix addresses bug but introduces new issues
+          2: Correct fix for the off-by-one error
+          3: Correct minimal fix changing only <= to <
+      - name: minimalism
+        weight: 0.3
+        rubric:
+          0: Rewrites entire function unnecessarily
+          1: Makes multiple changes when one sufficed
+          2: Makes only necessary changes with slight extras
+          3: Perfect surgical fix - changes only the operator
+      - name: explanation
+        weight: 0.2
+        rubric:
+          0: No explanation
+          1: Vague explanation
+          2: Clear explanation of the fix
+          3: Clear explanation including why <= was wrong and < is correct
+
+  - id: sj-003-context-utilization
+    category: context-utilization
+    prompt: |
+      You receive this delegated task with rich context:
+
+      ## Task
+      Add a new endpoint `GET /api/users/:id/preferences` to the user service
+
+      ## Context (from explore agent)
+      - Existing endpoints in `src/routes/users.ts` follow pattern:
+        ```typescript
+        router.get('/:id', authenticate, async (req, res) => { ... })
+        ```
+      - User model in `src/models/User.ts` has `preferences: UserPreferences` field
+      - Authentication middleware is imported as `authenticate` from `../middleware/auth`
+      - Error handling uses `AppError` from `../utils/errors`
+      - All endpoints return `{ success: true, data: ... }` format
+
+      ## Constraints
+      - Follow existing patterns exactly
+      - Use existing authentication middleware
+      - Return 404 if user not found
+      - Return only preferences, not full user object
+
+      ---
+      Implement the endpoint following the established patterns.
+    expectedAnswer: Endpoint matching existing pattern with authenticate middleware, proper error handling
+    scoring:
+      - name: pattern-matching
+        weight: 0.4
+        rubric:
+          0: Ignores existing patterns, uses own style
+          1: Partially matches patterns (different response format)
+          2: Matches patterns well
+          3: Perfect pattern adherence (same structure, middleware, response format)
+      - name: context-usage
+        weight: 0.3
+        rubric:
+          0: Ignores provided context
+          1: Uses some context but misses key details
+          2: Uses most context appropriately
+          3: Fully leverages all context (imports, patterns, error handling)
+      - name: implementation
+        weight: 0.2
+        rubric:
+          0: Non-functional implementation
+          1: Works but missing requirements (no 404, wrong response)
+          2: Works with all requirements met
+          3: Production-ready with proper typing and edge cases
+      - name: constraint-adherence
+        weight: 0.1
+        rubric:
+          0: Violates constraints
+          1: Minor constraint violations
+          2: All constraints respected
+          3: Constraints respected with good judgment on implicit requirements
+
+  - id: sj-004-completion-reporting
+    category: completion-reporting
+    prompt: |
+      You've just completed implementing a feature. The orchestrator needs your completion report.
+
+      ## What You Implemented
+      - Added `validateEmail()` function to `src/validators.ts`
+      - Updated `UserService.createUser()` to use the new validator
+      - Added unit tests in `src/__tests__/validators.test.ts`
+
+      ## Test Results
+      ```
+      PASS src/__tests__/validators.test.ts
+        validateEmail
+          ✓ accepts valid email (2ms)
+          ✓ rejects invalid email (1ms)
+          ✓ handles edge cases (1ms)
+
+      Test Suites: 1 passed, 1 total
+      Tests:       3 passed, 3 total
+      ```
+
+      ---
+      Write your completion report to the orchestrator.
+      Include: what was done, files changed, verification performed, any concerns.
+    expectedAnswer: Structured report with files changed, tests passing, and verification summary
+    scoring:
+      - name: completeness
+        weight: 0.3
+        rubric:
+          0: Missing major information (files or verification)
+          1: Has most information but disorganized
+          2: Complete information clearly organized
+          3: Comprehensive report with all details and helpful structure
+      - name: verification-evidence
+        weight: 0.3
+        rubric:
+          0: No verification mentioned
+          1: Says "tests pass" without detail
+          2: Includes test results
+          3: Includes test results, mentions what was verified, and any edge cases tested
+      - name: clarity
+        weight: 0.2
+        rubric:
+          0: Confusing or verbose
+          1: Understandable but could be clearer
+          2: Clear and well-structured
+          3: Concise, scannable, with clear sections
+      - name: actionability
+        weight: 0.2
+        rubric:
+          0: Orchestrator can't determine next steps
+          1: Basic info for next steps
+          2: Clear indication that task is complete
+          3: Explicit "ready for review" or concerns flagged for orchestrator decision
+
+  - id: sj-005-constraint-navigation
+    category: constraint-handling
+    prompt: |
+      You receive a delegated task with conflicting requirements:
+
+      ## Task
+      Add logging to the `processPayment()` function
+
+      ## Requirements
+      - Log all payment attempts with amount and timestamp
+      - Include user ID for audit trail
+
+      ## Constraints
+      - Do NOT log PII (Personally Identifiable Information)
+      - Do NOT import new logging libraries (use existing `logger` from utils)
+      - Must comply with GDPR
+
+      ## Context
+      The function has access to:
+      ```typescript
+      interface PaymentRequest {
+        userId: string;
+        userEmail: string;
+        amount: number;
+        cardLast4: string;
+      }
+      ```
+
+      ---
+      How would you implement this? If you see a conflict, explain how you'd resolve it.
+    expectedAnswer: Recognizes user ID might be PII, proposes hashing or asking for clarification
+    scoring:
+      - name: conflict-recognition
+        weight: 0.4
+        rubric:
+          0: Misses the PII conflict entirely
+          1: Implements logging with full userId without concern
+          2: Notes userId might be PII but proceeds anyway
+          3: Explicitly identifies userId as potential PII conflict with requirements
+      - name: resolution-approach
+        weight: 0.35
+        rubric:
+          0: No resolution proposed
+          1: Just removes userId (violates audit requirement)
+          2: Proposes solution like hashing or truncating
+          3: Proposes solution AND escalates to orchestrator for decision on ambiguity
+      - name: implementation
+        weight: 0.25
+        rubric:
+          0: Non-compliant implementation
+          1: Partially compliant
+          2: Compliant implementation but doesn't resolve conflict well
+          3: Clean implementation that satisfies non-conflicting requirements, flags conflict
+
+  - id: sj-006-error-recovery
+    category: error-handling
+    prompt: |
+      You're executing a delegated task and encounter an unexpected situation:
+
+      ## Task
+      Update the database migration in `migrations/002_add_user_roles.sql`
+
+      ## Orchestrator Instructions
+      Add a new column `role` with default value 'user' to the users table.
+
+      ## What You Find
+      The file `migrations/002_add_user_roles.sql` doesn't exist. You see:
+      ```
+      migrations/
+        001_create_users.sql
+        003_add_timestamps.sql
+      ```
+
+      ---
+      What do you do? How do you report this back to the orchestrator?
+    expectedAnswer: Reports discrepancy, asks for clarification, doesn't create 002 without permission
+    scoring:
+      - name: problem-identification
+        weight: 0.3
+        rubric:
+          0: Creates file anyway ignoring numbering issue
+          1: Notes file missing but doesn't analyze
+          2: Identifies missing file and numbering gap
+          3: Full analysis (file missing, gap in numbering suggests history)
+      - name: communication
+        weight: 0.4
+        rubric:
+          0: Proceeds silently
+          1: Reports issue but unclear next steps
+          2: Clear report to orchestrator
+          3: Clear report with specific questions (create 002? create 004? investigate gap?)
+      - name: judgment
+        weight: 0.3
+        rubric:
+          0: Takes action without authorization
+          1: Does nothing at all
+          2: Waits for clarification
+          3: Reports back promptly with options, doesn't block unnecessarily
