@@ -133,6 +133,12 @@ export function calculateSpeedBonus(durationMs: number, agent: AgentRole): numbe
   return bonusRatio * maxBonus;
 }
 
+export function calculateCostEfficiency(qualityScore: number, cost: number | undefined): number | undefined {
+  if (cost === undefined) return undefined;
+  if (cost === 0) return Infinity;
+  return qualityScore / cost;
+}
+
 export function calculateEffectiveScore(
   qualityScore: number,
   durationMs: number,
