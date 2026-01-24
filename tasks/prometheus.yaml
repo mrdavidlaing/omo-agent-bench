@@ -1,0 +1,256 @@
+agent: prometheus
+description: Strategic planning - interview-style requirement gathering, plan generation, multi-phase implementation design
+
+tasks:
+  - id: prometheus-001-requirement-gathering
+    category: requirement-gathering
+    prompt: |
+      A user says: "I need to add caching to my application."
+
+      Before generating a plan, what clarifying questions would you ask?
+      List your questions in order of importance, and explain why each is critical
+      for creating a good implementation plan.
+    expectedAnswer: Questions about cache type, invalidation strategy, data characteristics, existing infrastructure
+    scoring:
+      - name: question-coverage
+        weight: 0.4
+        rubric:
+          0: Asks no clarifying questions or jumps to implementation
+          1: Asks 1-2 surface-level questions
+          2: Asks about cache type, data characteristics, and infrastructure
+          3: Comprehensive questions covering cache type, invalidation, TTL, data size, access patterns, existing infra, and constraints
+      - name: question-prioritization
+        weight: 0.3
+        rubric:
+          0: No prioritization or random order
+          1: Some ordering but rationale unclear
+          2: Good ordering with basic rationale (cache type before TTL)
+          3: Expert prioritization - fundamental questions first (what data? access patterns?) before implementation details
+      - name: question-depth
+        weight: 0.3
+        rubric:
+          0: Questions are too vague to be actionable
+          1: Questions are actionable but miss edge cases
+          2: Questions reveal understanding of caching trade-offs
+          3: Questions demonstrate deep expertise (cache stampede, consistency models, memory pressure)
+
+  - id: prometheus-002-plan-generation
+    category: plan-generation
+    prompt: |
+      Context gathered from interview:
+      - Building a REST API for a task management app
+      - Need to add user authentication
+      - Team prefers JWT over sessions
+      - Must support password reset via email
+      - Security is important (financial data)
+      - Using PostgreSQL and Express.js
+      - 2-week timeline, single developer
+
+      Generate a phased implementation plan with:
+      1. Clear phases with dependencies
+      2. Task breakdown per phase
+      3. Risk identification
+      4. Testing strategy per phase
+    expectedAnswer: Multi-phase plan starting with DB schema, then auth middleware, then email flow
+    scoring:
+      - name: phase-structure
+        weight: 0.3
+        rubric:
+          0: No phases or single monolithic task
+          1: Has phases but illogical ordering (email before auth basics)
+          2: Logical phase ordering (schema -> core auth -> email -> hardening)
+          3: Optimal phases with explicit dependencies and parallel opportunities
+      - name: task-granularity
+        weight: 0.25
+        rubric:
+          0: Tasks too vague ("implement auth")
+          1: Some tasks well-defined, others vague
+          2: All tasks are actionable with clear scope
+          3: Tasks are sized appropriately for timeline, with clear acceptance criteria
+      - name: risk-identification
+        weight: 0.25
+        rubric:
+          0: No risks identified
+          1: Mentions generic risks (might be late)
+          2: Identifies auth-specific risks (token security, email deliverability)
+          3: Comprehensive risk analysis with mitigations (OWASP, rate limiting, audit logging)
+      - name: testing-strategy
+        weight: 0.2
+        rubric:
+          0: No testing mentioned
+          1: Write tests mentioned without specifics
+          2: Testing per phase with test types (unit, integration)
+          3: Security-focused testing including token validation, password hashing, CSRF
+
+  - id: prometheus-003-plan-decomposition
+    category: plan-decomposition
+    prompt: |
+      Break down this feature request into an implementation plan:
+
+      "We need to migrate our monolith's user service to a separate microservice.
+      The current user table has 500K rows. The monolith handles authentication,
+      profile management, and user preferences. We can't have downtime during migration."
+
+      Provide:
+      1. A phased migration strategy
+      2. Data migration approach
+      3. Rollback plan
+      4. Success criteria for each phase
+    expectedAnswer: Strangler fig pattern with dual-write, gradual traffic shift, and clear rollback triggers
+    scoring:
+      - name: migration-strategy
+        weight: 0.35
+        rubric:
+          0: Big-bang migration or no strategy
+          1: Phased but misses zero-downtime requirement
+          2: Good strangler fig approach with dual-write period
+          3: Expert strategy with traffic shifting, feature flags, and canary rollout
+      - name: data-handling
+        weight: 0.25
+        rubric:
+          0: No data migration plan
+          1: Simple copy without consistency consideration
+          2: Dual-write with sync verification
+          3: Complete data strategy (initial sync, dual-write, verification, cutover, cleanup)
+      - name: rollback-plan
+        weight: 0.2
+        rubric:
+          0: No rollback mentioned
+          1: "Revert if it fails"
+          2: Clear rollback triggers and procedure
+          3: Comprehensive rollback with data reconciliation and communication plan
+      - name: success-criteria
+        weight: 0.2
+        rubric:
+          0: No success criteria
+          1: Vague success criteria ("it works")
+          2: Measurable criteria per phase (latency, error rate)
+          3: Comprehensive SLIs/SLOs with monitoring and alerting thresholds
+
+  - id: prometheus-004-constraint-handling
+    category: strategic-planning
+    prompt: |
+      You're asked to plan adding real-time notifications to a web app. Constraints:
+
+      - Budget: $50/month maximum for new services
+      - Team: 1 junior developer, 2 hours/week for 4 weeks
+      - Existing stack: React frontend, Django backend, PostgreSQL, no Redis
+      - Scale: 1000 concurrent users peak
+      - Requirement: Push notifications for new messages and @mentions
+
+      Create a plan that works within these constraints. If constraints conflict,
+      identify which to negotiate and propose alternatives.
+    expectedAnswer: Server-Sent Events over WebSockets due to simplicity, PostgreSQL LISTEN/NOTIFY for backend
+    scoring:
+      - name: constraint-awareness
+        weight: 0.3
+        rubric:
+          0: Ignores constraints (proposes Pusher at $100/mo or WebSockets with 8 hours work)
+          1: Acknowledges constraints but plan doesn't fit them
+          2: Plan fits within stated constraints
+          3: Explicitly maps each constraint to solution choice with reasoning
+      - name: solution-appropriateness
+        weight: 0.35
+        rubric:
+          0: Over-engineered solution (Kafka, custom WebSocket infra)
+          1: Workable but suboptimal (polling every 5s)
+          2: Good fit (SSE with pg_notify or simple WebSocket)
+          3: Optimal solution with justification vs alternatives rejected
+      - name: trade-off-analysis
+        weight: 0.2
+        rubric:
+          0: No trade-offs discussed
+          1: Mentions "simpler is better"
+          2: Clear trade-offs (SSE vs WebSocket, build vs buy)
+          3: Quantified trade-offs with constraint impact analysis
+      - name: negotiation-points
+        weight: 0.15
+        rubric:
+          0: Accepts all constraints as immutable
+          1: Questions constraints but doesn't propose alternatives
+          2: Identifies conflicting constraints and proposes negotiation
+          3: Strategic negotiation priorities with ROI justification
+
+  - id: prometheus-005-ambiguity-resolution
+    category: requirement-gathering
+    prompt: |
+      A PM says: "Users are complaining the app is slow. Make it faster."
+
+      No other context is provided. Before creating any plan:
+      1. What information do you absolutely need before proceeding?
+      2. What are the possible interpretations of "slow"?
+      3. What structured approach would you use to diagnose and plan improvements?
+    expectedAnswer: Need metrics, user reports, specific flows. Slow could be load time, interaction, API latency, or perceived performance
+    scoring:
+      - name: information-requirements
+        weight: 0.4
+        rubric:
+          0: Jumps to solutions without asking for info
+          1: Asks for some info but misses critical needs
+          2: Good list (metrics, user reports, which pages, when it started)
+          3: Comprehensive requirements including baseline metrics, reproduction steps, affected user segments
+      - name: interpretation-analysis
+        weight: 0.3
+        rubric:
+          0: Assumes single meaning of "slow"
+          1: Lists 1-2 interpretations
+          2: Good coverage (initial load, interactions, API, database)
+          3: Complete taxonomy including perceived vs actual, client vs server, network vs compute
+      - name: diagnostic-approach
+        weight: 0.3
+        rubric:
+          0: No structured approach
+          1: "Profile and optimize"
+          2: Structured approach (measure -> identify -> prioritize -> fix)
+          3: Expert approach with monitoring setup, hypothesis testing, and success criteria
+
+  - id: prometheus-006-multi-team-coordination
+    category: strategic-planning
+    prompt: |
+      Plan a feature that requires coordination across teams:
+
+      Feature: Add SSO (Single Sign-On) integration for enterprise customers
+
+      Teams involved:
+      - Backend team (3 people, owns auth service)
+      - Frontend team (2 people, owns login flows)
+      - DevOps (1 person, owns infrastructure)
+      - Security (external review required before launch)
+
+      Timeline: 6 weeks to launch
+
+      Create a coordination plan that:
+      1. Identifies critical path and parallel workstreams
+      2. Specifies handoff points between teams
+      3. Accounts for the security review bottleneck
+      4. Includes communication checkpoints
+    expectedAnswer: Backend starts first, frontend parallel after interface defined, security review early not late
+    scoring:
+      - name: critical-path
+        weight: 0.3
+        rubric:
+          0: No critical path identified
+          1: Lists tasks but not dependencies
+          2: Clear critical path with dependencies identified
+          3: Optimal critical path with parallel workstreams and slack time identified
+      - name: handoff-clarity
+        weight: 0.25
+        rubric:
+          0: No handoffs defined
+          1: Vague handoffs ("backend gives to frontend")
+          2: Clear handoff points with artifacts (API spec, test accounts)
+          3: Explicit handoff contracts with acceptance criteria and rollback triggers
+      - name: bottleneck-management
+        weight: 0.25
+        rubric:
+          0: Security review at the end (blocking launch)
+          1: Security review mentioned but timing unclear
+          2: Security review scheduled early with buffer for findings
+          3: Multiple security touchpoints (design review, code review, pen test) with remediation time
+      - name: communication-plan
+        weight: 0.2
+        rubric:
+          0: No communication plan
+          1: "Weekly syncs"
+          2: Specific checkpoints at phase transitions
+          3: Comprehensive plan with async updates, escalation paths, and stakeholder visibility
