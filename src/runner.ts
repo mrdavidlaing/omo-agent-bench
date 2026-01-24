@@ -1,4 +1,5 @@
 import type { Task, TokenMetrics } from './types';
+import { parseJsonEvents } from './parser';
 
 export interface RunResult {
   output: string;
@@ -13,7 +14,7 @@ export async function runModel(model: string, prompt: string, timeoutMs = 300000
   const start = Date.now();
   
   try {
-    const proc = Bun.spawn(['opencode', 'run', '-m', model, prompt], {
+    const proc = Bun.spawn(['opencode', 'run', '--format', 'json', '-m', model, prompt], {
       stdout: 'pipe',
       stderr: 'pipe',
     });
@@ -26,24 +27,28 @@ export async function runModel(model: string, prompt: string, timeoutMs = 300000
     });
 
     const resultPromise = (async () => {
-      const output = await new Response(proc.stdout).text();
+      const jsonOutput = await new Response(proc.stdout).text();
       const stderr = await new Response(proc.stderr).text();
       const exitCode = await proc.exited;
       if (exitCode !== 0) {
         throw new Error(`Exit code ${exitCode}: ${stderr}`);
       }
-      if (!output.trim() && stderr) {
+      if (!jsonOutput.trim() && stderr) {
         console.error(`  ⚠️ Empty stdout, stderr: ${stderr.substring(0, 200)}`);
       }
-      return output.trim();
+      
+      const parsed = parseJsonEvents(jsonOutput);
+      return parsed;
     })();
 
-    const output = await Promise.race([resultPromise, timeoutPromise]);
+    const parsed = await Promise.race([resultPromise, timeoutPromise]);
     
     return {
-      output,
+      output: parsed.text,
       durationMs: Date.now() - start,
       success: true,
+      tokens: parsed.tokens,
+      cost: parsed.cost,
     };
   } catch (error) {
     const err = error as Error;
