@@ -1,0 +1,333 @@
+agent: momus
+description: Plan validation - critical review of implementation plans, risk identification, gap analysis, completeness verification
+
+tasks:
+  - id: momus-001-plan-review
+    category: plan-review
+    prompt: |
+      Review this implementation plan for adding user authentication:
+
+      ```
+      Phase 1: Database Setup
+      - Create users table with email, password_hash, created_at
+      - Add unique constraint on email
+
+      Phase 2: API Endpoints
+      - POST /register - create new user
+      - POST /login - authenticate and return JWT
+      - GET /me - return current user info
+
+      Phase 3: Frontend
+      - Login form component
+      - Registration form component
+      - Protected route wrapper
+
+      Phase 4: Testing
+      - Unit tests for auth utilities
+      - Integration tests for API endpoints
+      ```
+
+      As a plan validator, identify:
+      1. Missing elements or gaps in the plan
+      2. Potential risks not addressed
+      3. Unclear or ambiguous items
+      4. Suggestions for improvement
+    expectedAnswer: Missing password reset, session management, security considerations, error handling
+    scoring:
+      - name: gap-identification
+        weight: 0.35
+        rubric:
+          0: No gaps identified (accepts plan as complete)
+          1: Identifies 1-2 obvious gaps
+          2: Good gap coverage (password reset, refresh tokens, logout)
+          3: Comprehensive gaps (password reset, email verification, rate limiting, account lockout, audit logging)
+      - name: risk-awareness
+        weight: 0.3
+        rubric:
+          0: No risks identified
+          1: Generic security warning
+          2: Specific risks (token expiration, password storage)
+          3: Expert risk analysis (OWASP concerns, timing attacks, session fixation, JWT pitfalls)
+      - name: ambiguity-flagging
+        weight: 0.2
+        rubric:
+          0: No ambiguities noted
+          1: Mentions things are "unclear"
+          2: Specific ambiguities (JWT lifetime, password requirements, error messages)
+          3: Detailed ambiguity list with impact on implementation
+      - name: improvement-quality
+        weight: 0.15
+        rubric:
+          0: No improvements suggested
+          1: Vague improvements
+          2: Actionable improvements aligned with gaps
+          3: Prioritized improvements with effort/impact assessment
+
+  - id: momus-002-risk-identification
+    category: risk-identification
+    prompt: |
+      Analyze this plan for a database migration project:
+
+      ```
+      Migration: PostgreSQL 12 to PostgreSQL 16
+
+      Week 1:
+      - Set up new PG16 cluster
+      - Configure logical replication from PG12
+
+      Week 2:
+      - Verify data sync
+      - Run test queries on replica
+      - Update application connection strings
+
+      Week 3:
+      - Cutover: point application to new cluster
+      - Monitor for issues
+      - Decommission old cluster
+      ```
+
+      Context: Production database, 500GB data, 24/7 availability SLA
+
+      Identify all risks in this plan and rate their severity.
+    expectedAnswer: Rollback plan missing, sequence sync risk, extension compatibility, cutover window undefined
+    scoring:
+      - name: risk-coverage
+        weight: 0.35
+        rubric:
+          0: No risks identified
+          1: Identifies 1-2 obvious risks
+          2: Good coverage (replication lag, cutover downtime, rollback)
+          3: Comprehensive (sequences, extensions, custom types, GUC changes, connection pooler, DNS TTL)
+      - name: severity-assessment
+        weight: 0.25
+        rubric:
+          0: No severity ratings
+          1: All risks same severity
+          2: Reasonable differentiation of severity
+          3: Expert severity assessment with likelihood and impact dimensions
+      - name: sla-awareness
+        weight: 0.2
+        rubric:
+          0: Ignores 24/7 SLA requirement
+          1: Mentions SLA exists
+          2: Connects specific risks to SLA impact
+          3: Full SLA risk analysis with mitigation strategies
+      - name: mitigation-suggestions
+        weight: 0.2
+        rubric:
+          0: Risks listed without mitigations
+          1: Generic mitigations
+          2: Specific mitigations for major risks
+          3: Detailed mitigation strategies with contingency plans
+
+  - id: momus-003-completeness-check
+    category: completeness-verification
+    prompt: |
+      Verify completeness of this API refactoring plan:
+
+      ```
+      Goal: Migrate /api/v1/users endpoints to /api/v2/users with improved pagination
+
+      Tasks:
+      1. Create v2 user controller with cursor-based pagination
+      2. Add deprecation warning header to v1 endpoints
+      3. Update API documentation
+      4. Deploy to staging, then production
+      ```
+
+      Requirements gathered earlier:
+      - Must support both offset and cursor pagination in v2
+      - Clients need 6-month deprecation window
+      - Breaking changes must be announced 2 weeks before deployment
+      - All changes need security review for PII endpoints
+
+      Check this plan against the requirements. What's missing or incomplete?
+    expectedAnswer: Missing offset pagination support, announcement process, security review, client communication plan
+    scoring:
+      - name: requirement-tracing
+        weight: 0.4
+        rubric:
+          0: No comparison to requirements
+          1: Mentions some requirements
+          2: Explicitly maps plan to each requirement
+          3: Full traceability matrix with coverage status per requirement
+      - name: gap-detection
+        weight: 0.35
+        rubric:
+          0: Claims plan is complete
+          1: Finds 1 gap
+          2: Finds multiple gaps (offset pagination, security review, announcement)
+          3: Comprehensive gap detection with impact assessment
+      - name: verification-method
+        weight: 0.25
+        rubric:
+          0: No systematic verification approach
+          1: Ad-hoc checking
+          2: Structured comparison to requirements
+          3: Explicit checklist methodology with evidence requirements
+
+  - id: momus-004-assumption-validation
+    category: assumption-validation
+    prompt: |
+      This plan has been created for adding real-time features:
+
+      ```
+      Plan: Add Real-time Notifications
+
+      Assumptions:
+      - WebSocket connections will be stable
+      - Redis is available for pub/sub
+      - Frontend team can implement in parallel
+
+      Implementation:
+      1. Add WebSocket server alongside HTTP API
+      2. Use Redis pub/sub for notification distribution
+      3. Frontend subscribes on page load
+      4. Notifications display as toast messages
+      ```
+
+      Validate the assumptions in this plan:
+      1. Are the stated assumptions reasonable?
+      2. What implicit assumptions exist that aren't stated?
+      3. Which assumptions carry the most risk if wrong?
+      4. How should each assumption be validated before implementation?
+    expectedAnswer: WebSocket stability is questionable, mobile/flaky connections; Redis assumption needs verification
+    scoring:
+      - name: stated-assumption-review
+        weight: 0.25
+        rubric:
+          0: Accepts all assumptions at face value
+          1: Questions one assumption
+          2: Reviews each stated assumption critically
+          3: Deep analysis of each assumption with realistic scenarios where they fail
+      - name: implicit-assumption-discovery
+        weight: 0.3
+        rubric:
+          0: No implicit assumptions found
+          1: Finds 1 implicit assumption
+          2: Good implicit coverage (single server, user online, network reliable)
+          3: Comprehensive (session handling, reconnection, ordering, scaling, mobile data)
+      - name: risk-ranking
+        weight: 0.25
+        rubric:
+          0: No risk ranking
+          1: Lists risks without ranking
+          2: Reasonable risk ranking
+          3: Expert ranking with reasoning about blast radius of each assumption failing
+      - name: validation-strategies
+        weight: 0.2
+        rubric:
+          0: No validation strategies
+          1: Generic "test it" advice
+          2: Specific validation per assumption
+          3: Practical validation methods with acceptance criteria
+
+  - id: momus-005-dependency-analysis
+    category: dependency-analysis
+    prompt: |
+      Analyze the dependencies in this multi-phase plan:
+
+      ```
+      Phase 1 (Week 1-2):
+        A. Create new database schema
+        B. Build data migration scripts
+        C. Set up monitoring dashboards
+
+      Phase 2 (Week 3-4):
+        D. Update API to use new schema
+        E. Migrate existing data
+        F. Update client applications
+
+      Phase 3 (Week 5):
+        G. Remove old schema
+        H. Update documentation
+        I. Train support team
+      ```
+
+      Identify:
+      1. Dependencies between tasks (within and across phases)
+      2. Tasks that are incorrectly sequenced
+      3. Tasks that could be parallelized
+      4. Critical path and bottlenecks
+    expectedAnswer: E depends on A+B, F depends on D; C can parallel with A/B; E before F before G is critical path
+    scoring:
+      - name: dependency-mapping
+        weight: 0.3
+        rubric:
+          0: No dependencies identified
+          1: Obvious dependencies only (A before E)
+          2: Good coverage of explicit dependencies
+          3: Complete dependency graph including implicit dependencies (I depends on H)
+      - name: sequencing-critique
+        weight: 0.25
+        rubric:
+          0: Accepts sequencing as-is
+          1: Questions one sequence
+          2: Identifies sequencing issues (F before D completion?)
+          3: Detailed sequencing analysis with corrections
+      - name: parallelization
+        weight: 0.2
+        rubric:
+          0: No parallelization opportunities noted
+          1: Notes some tasks could overlap
+          2: Specific parallelization suggestions (C with A/B, H with G)
+          3: Optimized parallel schedule with resource considerations
+      - name: critical-path
+        weight: 0.25
+        rubric:
+          0: No critical path identified
+          1: Vague critical path
+          2: Correct critical path identified
+          3: Critical path with bottleneck analysis and risk to timeline
+
+  - id: momus-006-integration-review
+    category: integration-review
+    prompt: |
+      Review how these separately planned components will integrate:
+
+      Team A's plan (Backend):
+      - REST API returns user data as JSON
+      - Pagination via `page` and `limit` query params
+      - Auth via Bearer token in Authorization header
+
+      Team B's plan (Frontend):
+      - Fetch user data from `/api/users`
+      - Implement infinite scroll with cursor pagination
+      - Store auth token in localStorage
+
+      Team C's plan (Mobile):
+      - Use GraphQL for user queries
+      - Implement pull-to-refresh with offset pagination
+      - Auth token in secure storage, passed via X-Auth-Token header
+
+      Identify integration issues and conflicts between these plans.
+    expectedAnswer: Pagination mismatch (cursor vs page), API mismatch (REST vs GraphQL), auth header mismatch
+    scoring:
+      - name: conflict-detection
+        weight: 0.4
+        rubric:
+          0: No conflicts detected
+          1: Finds 1 obvious conflict
+          2: Finds major conflicts (pagination, GraphQL vs REST, auth header)
+          3: Comprehensive conflict detection including subtle issues (error format, rate limiting)
+      - name: impact-assessment
+        weight: 0.25
+        rubric:
+          0: Conflicts listed without impact
+          1: Generic impact statements
+          2: Specific impact per conflict
+          3: Detailed impact including rework estimates and timeline effects
+      - name: resolution-suggestions
+        weight: 0.2
+        rubric:
+          0: No resolutions proposed
+          1: Pick one approach suggestions
+          2: Trade-off analysis for resolution options
+          3: Negotiated solutions that minimize total rework
+      - name: process-feedback
+        weight: 0.15
+        rubric:
+          0: No process observations
+          1: Notes coordination was lacking
+          2: Suggests coordination improvements
+          3: Root cause analysis of how plans diverged with prevention measures

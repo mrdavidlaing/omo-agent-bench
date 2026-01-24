@@ -1,0 +1,280 @@
+agent: metis
+description: Plan consultation - pre-planning consultation, requirement clarification, scope definition, constraint identification
+
+tasks:
+  - id: metis-001-requirement-clarification
+    category: requirement-clarification
+    prompt: |
+      A developer asks for help: "I need to add a search feature to our app."
+
+      As a pre-planning consultant, identify the ambiguities in this request.
+      1. What critical information is missing?
+      2. What assumptions would be dangerous to make?
+      3. What questions would you ask to scope this properly?
+      4. What are the likely hidden requirements based on typical search implementations?
+    expectedAnswer: Questions about search scope, data sources, performance requirements, UI expectations
+    scoring:
+      - name: ambiguity-identification
+        weight: 0.3
+        rubric:
+          0: Takes request at face value without questioning
+          1: Identifies 1-2 surface-level ambiguities
+          2: Identifies multiple ambiguities (search type, data source, performance)
+          3: Comprehensive ambiguity analysis including UX, infrastructure, and scalability concerns
+      - name: assumption-awareness
+        weight: 0.25
+        rubric:
+          0: Makes assumptions without acknowledging them
+          1: Identifies some assumptions but misses critical ones
+          2: Good assumption identification (full-text vs keyword, real-time vs batch)
+          3: Expert awareness including hidden assumptions about user expectations and existing data
+      - name: question-quality
+        weight: 0.25
+        rubric:
+          0: No questions or irrelevant questions
+          1: Basic questions (what to search?)
+          2: Good questions covering scope, performance, and UI
+          3: Strategic questions that reveal architecture implications and trade-offs
+      - name: hidden-requirements
+        weight: 0.2
+        rubric:
+          0: No hidden requirements identified
+          1: Mentions one obvious hidden requirement
+          2: Identifies several (pagination, highlighting, filters)
+          3: Comprehensive coverage including relevance ranking, typo tolerance, analytics
+
+  - id: metis-002-scope-definition
+    category: scope-definition
+    prompt: |
+      You're consulting on scoping a feature request:
+
+      "We want to add multi-tenant support to our SaaS application. Currently it's single-tenant."
+
+      Context:
+      - Application is 2 years old, ~50k lines of code
+      - Using PostgreSQL, Node.js backend, React frontend
+      - Current user base: 1 company, 500 users
+      - Target: Support 10 companies within 3 months
+
+      Help define scope by:
+      1. Identifying the main work areas this touches
+      2. Flagging scope creep risks
+      3. Suggesting what to include vs exclude from initial scope
+      4. Defining clear boundaries for "done"
+    expectedAnswer: Data isolation, auth changes, URL strategy; exclude billing, admin dashboard initially
+    scoring:
+      - name: work-area-coverage
+        weight: 0.3
+        rubric:
+          0: Misses major areas (only mentions database changes)
+          1: Covers 2-3 areas
+          2: Good coverage (database, auth, routing, UI, deployment)
+          3: Comprehensive coverage including ops, monitoring, data migration, and testing strategy
+      - name: scope-creep-awareness
+        weight: 0.25
+        rubric:
+          0: No scope creep risks identified
+          1: Generic scope creep warning
+          2: Specific risks (billing, analytics, per-tenant customization)
+          3: Detailed risks with likelihood assessment and mitigation strategies
+      - name: inclusion-exclusion
+        weight: 0.25
+        rubric:
+          0: No clear include/exclude guidance
+          1: Vague boundaries
+          2: Clear recommendations for initial scope
+          3: Prioritized inclusion/exclusion with rationale and future phase suggestions
+      - name: done-definition
+        weight: 0.2
+        rubric:
+          0: No definition of done
+          1: Vague completion criteria
+          2: Clear acceptance criteria for initial scope
+          3: Measurable, testable criteria with explicit exclusions documented
+
+  - id: metis-003-constraint-identification
+    category: constraint-identification
+    prompt: |
+      Before planning begins, help identify constraints for this project:
+
+      Project: Migrate from REST API to GraphQL
+      Team: 2 senior engineers, available 50% time
+      Timeline: "As soon as possible" (stakeholder quote)
+      Existing: 45 REST endpoints, 12 client applications consume the API
+      Budget: Not specified
+
+      Your consultation should:
+      1. Identify all explicit and implicit constraints
+      2. Flag conflicting or unrealistic constraints
+      3. Suggest constraint negotiations
+      4. Recommend what to clarify before planning starts
+    expectedAnswer: Time constraint unrealistic given scope; client migration is real constraint; need to define migration strategy
+    scoring:
+      - name: constraint-extraction
+        weight: 0.3
+        rubric:
+          0: Only mentions explicitly stated constraints
+          1: Identifies some implicit constraints
+          2: Good extraction of explicit and implicit constraints
+          3: Comprehensive extraction including technical debt, client dependencies, and organizational constraints
+      - name: conflict-detection
+        weight: 0.3
+        rubric:
+          0: No conflicts identified
+          1: Notes timeline is vague
+          2: Identifies timeline vs scope conflict
+          3: Full conflict analysis (50% availability vs "ASAP", 12 clients vs timeline, missing budget vs scope)
+      - name: negotiation-suggestions
+        weight: 0.2
+        rubric:
+          0: Accepts all constraints as-is
+          1: Suggests one negotiation
+          2: Multiple negotiation points with reasoning
+          3: Strategic negotiation priorities with stakeholder impact analysis
+      - name: clarification-needs
+        weight: 0.2
+        rubric:
+          0: No clarifications requested
+          1: Generic "need more info" statement
+          2: Specific items to clarify (budget, actual timeline, migration strategy)
+          3: Prioritized clarification list with why each matters for planning
+
+  - id: metis-004-early-feedback
+    category: early-feedback
+    prompt: |
+      A junior developer proposes this approach for a new feature:
+
+      "For the user notification system, I'll create a notifications table with a cron job
+      that checks every minute for new events, then sends emails via our SMTP server.
+      I'll add a preferences table for users to opt-out."
+
+      As a consultant, provide early feedback on this approach:
+      1. What's good about this approach?
+      2. What concerns should be raised now, before implementation?
+      3. What alternatives should be considered?
+      4. What questions would help improve this proposal?
+    expectedAnswer: Concerns about polling, real-time requirements, queue-based approach, email deliverability
+    scoring:
+      - name: constructive-feedback
+        weight: 0.25
+        rubric:
+          0: Only criticism, no acknowledgment of good ideas
+          1: Token acknowledgment of positives
+          2: Genuine recognition of workable aspects (simple, standard approach)
+          3: Balanced feedback identifying strengths and leveraging them in improvements
+      - name: concern-identification
+        weight: 0.3
+        rubric:
+          0: No concerns raised
+          1: Surface-level concerns only
+          2: Good concerns (polling overhead, email reliability, scaling)
+          3: Expert concerns (event ordering, retry semantics, preference consistency, notification fatigue)
+      - name: alternative-exploration
+        weight: 0.25
+        rubric:
+          0: No alternatives suggested
+          1: One alternative mentioned
+          2: Multiple alternatives with trade-offs (event-driven, push service, hybrid)
+          3: Comprehensive alternatives with when each is appropriate
+      - name: clarifying-questions
+        weight: 0.2
+        rubric:
+          0: No questions to improve proposal
+          1: Basic questions
+          2: Questions that reveal hidden requirements
+          3: Strategic questions that could fundamentally improve the design
+
+  - id: metis-005-requirements-interview
+    category: requirement-clarification
+    prompt: |
+      You're conducting a requirements interview. The stakeholder says:
+
+      "Our customer service team needs a better way to handle tickets. The current system
+      is too slow and they lose track of conversations. We want something like Zendesk
+      but simpler."
+
+      Based on this initial input:
+      1. What follow-up questions would you ask?
+      2. What aspects need definition before planning?
+      3. What "like Zendesk" might mean (interpret possibilities)?
+      4. What MVP scope might look like vs full vision?
+    expectedAnswer: Questions about workflow, channels, team size, integrations; MVP could be ticket CRUD + assignment
+    scoring:
+      - name: follow-up-quality
+        weight: 0.3
+        rubric:
+          0: No follow-up questions
+          1: Basic who/what/when questions
+          2: Good questions covering workflow, pain points, team structure
+          3: Expert questions revealing metrics, current process, success criteria
+      - name: definition-needs
+        weight: 0.25
+        rubric:
+          0: No aspects flagged for definition
+          1: Vague "needs more detail"
+          2: Specific aspects (ticket lifecycle, assignment rules, response SLA)
+          3: Comprehensive list with priority for planning impact
+      - name: interpretation-analysis
+        weight: 0.25
+        rubric:
+          0: Takes "like Zendesk" literally
+          1: Acknowledges ambiguity without exploring
+          2: Lists possible interpretations (ticketing, multi-channel, reporting)
+          3: Full analysis of what Zendesk represents and which aspects likely matter here
+      - name: mvp-scoping
+        weight: 0.2
+        rubric:
+          0: No MVP consideration
+          1: Vague "start small" advice
+          2: Reasonable MVP suggestion (core ticketing, assignment)
+          3: Well-defined MVP with explicit in/out and iteration path to full vision
+
+  - id: metis-006-technical-feasibility
+    category: technical-feasibility
+    prompt: |
+      A product manager asks for a feasibility consultation:
+
+      "Can we add AI-powered code review to our dev tools platform? Users upload code,
+      we analyze it for bugs and style issues, return suggestions within 5 seconds."
+
+      Known constraints:
+      - Current infrastructure: AWS, containerized services
+      - Budget: $500/month for new services
+      - Timeline: Demo in 4 weeks
+      - Team: No ML expertise in-house
+
+      Provide a feasibility assessment covering:
+      1. Technical feasibility (is it doable?)
+      2. Resource constraints (budget, time, expertise)
+      3. Risks and unknowns
+      4. Recommended approach or alternatives
+    expectedAnswer: Feasible with LLM APIs, budget tight for volume, 5s latency challenging for large files
+    scoring:
+      - name: technical-assessment
+        weight: 0.3
+        rubric:
+          0: Simple yes/no without analysis
+          1: Surface-level feasibility assessment
+          2: Good technical breakdown (LLM APIs viable, latency considerations)
+          3: Expert assessment including API options, file size limits, response parsing complexity
+      - name: constraint-analysis
+        weight: 0.25
+        rubric:
+          0: Ignores stated constraints
+          1: Acknowledges constraints exist
+          2: Maps constraints to feasibility impact
+          3: Detailed analysis with numbers (API cost estimation, 4-week scope limitation)
+      - name: risk-identification
+        weight: 0.25
+        rubric:
+          0: No risks identified
+          1: Generic risks (might be slow)
+          2: Specific risks (API costs, latency variance, accuracy)
+          3: Comprehensive risks with likelihood and mitigation options
+      - name: recommendation-quality
+        weight: 0.2
+        rubric:
+          0: No recommendation
+          1: Vague "try it and see"
+          2: Clear recommendation with approach
+          3: Phased recommendation with demo scope vs production scope clearly separated
