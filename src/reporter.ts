@@ -155,6 +155,32 @@ export function printResults(results: BenchmarkResult): void {
     console.log(row);
   }
 
+  const grandTotalCost = Object.values(results.results).reduce((sum, modelResult) => {
+    return sum + modelResult.agents.reduce((s, a) => {
+      return s + a.tasks.reduce((t, task) => t + (task.cost ?? 0), 0);
+    }, 0);
+  }, 0);
+
+  const grandTotalTokens = Object.values(results.results).reduce((sum, modelResult) => {
+    return sum + modelResult.agents.reduce((s, a) => {
+      return s + a.tasks.reduce((t, task) => {
+        if (!task.tokens) return t;
+        return t + task.tokens.input + task.tokens.output + task.tokens.reasoning;
+      }, 0);
+    }, 0);
+  }, 0);
+
+  if (grandTotalCost > 0 || grandTotalTokens > 0) {
+    console.log('\n' + '-'.repeat(80));
+    console.log('💵 BENCHMARK TOTALS:');
+    if (grandTotalTokens > 0) {
+      console.log(`   Total Tokens: ${(grandTotalTokens / 1000).toFixed(0)}k tokens`);
+    }
+    if (grandTotalCost > 0) {
+      console.log(`   Total Cost: $${grandTotalCost.toFixed(3)}`);
+    }
+  }
+
   console.log('\n' + '='.repeat(80));
   console.log('🏆 RECOMMENDATIONS (Best effective score per agent role):');
   console.log('='.repeat(80) + '\n');
