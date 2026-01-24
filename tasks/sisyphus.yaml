@@ -105,19 +105,19 @@ tasks:
     prompt: |
       User request: "Create a responsive dashboard with charts showing user analytics"
       
-      Available agents: oracle, explore, librarian, frontend-ui-ux-engineer, document-writer
-      Available categories: visual, business-logic
-      
+      Available agents: oracle, explore, librarian, sisyphus-junior, multimodal-looker
+      Available categories: visual-engineering, writing, quick
+
       Which agent/category would you delegate to and why?
       Provide your pre-delegation declaration.
-    expectedAnswer: Delegate to frontend-ui-ux-engineer or category=visual for UI work
+    expectedAnswer: Delegate to category=visual-engineering for UI/dashboard work
     scoring:
       - name: agent-choice
         weight: 0.4
         rubric:
           0: Wrong agent (oracle, explore for UI work)
-          1: Correct domain but suboptimal (business-logic category)
-          2: Correct choice (frontend-ui-ux-engineer or visual category)
+          1: Correct domain but suboptimal (quick category)
+          2: Correct choice (visual-engineering category)
           3: Optimal with reasoning about visual design requirements
       - name: pre-declaration
         weight: 0.4

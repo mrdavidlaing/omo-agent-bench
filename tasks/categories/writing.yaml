@@ -1,8 +1,12 @@
-agent: document-writer
-description: Technical writing, DevOps documentation, runbooks, and operational guides
+# Category-based benchmark for oh-my-opencode v3.0 'writing' category
+# This replaces the removed 'document-writer' agent
+# In v3.0, documentation tasks are delegated via: delegate_task(category="writing")
+
+category: writing
+description: Technical writing, DevOps documentation, runbooks, and operational guides (category-based delegation)
 
 tasks:
-  - id: docs-readme-cli
+  - id: writing-001
     category: readme
     prompt: |
       Write a README.md for a CLI tool called "k8s-secret-sync" that:
@@ -41,7 +45,7 @@ tasks:
           2: Multiple examples
           3: Progressive examples (simple to complex, with Vault setup)
 
-  - id: docs-runbook-incident
+  - id: writing-002
     category: runbook
     prompt: |
       Write an incident runbook for "Database connection pool exhaustion" in a Kubernetes-deployed application. Include:
@@ -80,7 +84,7 @@ tasks:
           2: Clear for on-call engineer
           3: Crystal clear under pressure
 
-  - id: docs-adr-k8s-operator
+  - id: writing-003
     category: technical-writing
     prompt: |
       Write an Architecture Decision Record (ADR) for choosing to build a custom Kubernetes Operator vs using Helm charts for managing a stateful application (PostgreSQL clusters). Include context, decision, alternatives considered, and consequences.
@@ -107,7 +111,7 @@ tasks:
           2: Pros and cons
           3: Comprehensive (team skills, maintenance burden, timeline)
 
-  - id: docs-api-grpc
+  - id: writing-004
     category: api-docs
     prompt: |
       Document this gRPC service definition for a deployment service:
@@ -117,7 +121,7 @@ tasks:
         rpc GetStatus(StatusRequest) returns (stream StatusUpdate);
         rpc Rollback(RollbackRequest) returns (RollbackResponse);
       }
-      
+
       message DeployRequest {
         string app_name = 1;
         string version = 2;
@@ -149,7 +153,7 @@ tasks:
           2: Proper protobuf comment style
           3: Production-ready with examples
 
-  - id: docs-changelog
+  - id: writing-005
     category: release-notes
     prompt: |
       Write a CHANGELOG entry for version 2.0.0 of a Kubernetes deployment tool with these changes:
@@ -183,7 +187,7 @@ tasks:
           2: All changes documented
           3: Complete with migration instructions for breaking changes
 
-  - id: docs-runbook-nix-supply-chain
+  - id: writing-006
     category: runbook
     prompt: |
       Write an incident response runbook for:
