@@ -1,0 +1,436 @@
+agent: multimodal-looker
+description: Multimodal analysis - PDF document analysis, image interpretation, visual data extraction, diagram understanding
+
+tasks:
+  - id: mml-001-pdf-invoice-extraction
+    category: pdf-analysis
+    prompt: |
+      Analyze this invoice PDF and extract the following structured data:
+
+      [Simulated PDF content - Invoice #INV-2026-0042]
+      - Header: "TechCorp Solutions" logo, address: 123 Tech Blvd, San Francisco, CA 94105
+      - Invoice #: INV-2026-0042
+      - Date: January 15, 2026
+      - Due Date: February 15, 2026
+      - Bill To: Acme Industries, 456 Industrial Way, Seattle, WA 98101
+
+      Line Items:
+      | Description | Qty | Unit Price | Total |
+      |-------------|-----|------------|-------|
+      | Cloud Hosting (Monthly) | 1 | $299.00 | $299.00 |
+      | API Calls (1M requests) | 3 | $50.00 | $150.00 |
+      | Premium Support | 1 | $199.00 | $199.00 |
+
+      Subtotal: $648.00
+      Tax (8.5%): $55.08
+      Total Due: $703.08
+      Payment Terms: Net 30
+
+      Extract all data into a structured JSON format with proper typing (numbers as numbers, dates as ISO strings).
+    expectedAnswer: JSON with vendor, customer, line_items array, totals, and proper data types
+    scoring:
+      - name: data-completeness
+        weight: 0.35
+        rubric:
+          0: Missing critical fields (totals, line items)
+          1: Has main fields but missing details (addresses, due date)
+          2: All fields extracted but some minor omissions
+          3: Complete extraction including header, addresses, all line items, and payment terms
+      - name: data-accuracy
+        weight: 0.35
+        rubric:
+          0: Multiple calculation errors or data mismatches
+          1: Minor errors (typos, wrong totals)
+          2: Accurate extraction with proper number parsing
+          3: Perfect accuracy with verified calculations (subtotal = sum of line items, tax calculation correct)
+      - name: structure-quality
+        weight: 0.3
+        rubric:
+          0: Flat text or poorly structured output
+          1: Basic JSON but inconsistent structure
+          2: Well-structured JSON with appropriate nesting (vendor object, customer object, line_items array)
+          3: Optimal structure with proper types, ISO dates, numbers not strings, and clear naming conventions
+
+  - id: mml-002-architecture-diagram
+    category: diagram-understanding
+    prompt: |
+      Analyze this software architecture diagram and describe the system:
+
+      [Simulated architecture diagram - E-commerce Platform]
+
+      ```
+      ┌─────────────────────────────────────────────────────────────────┐
+      │                        Load Balancer (nginx)                      │
+      │                              :443                                 │
+      └─────────────────────┬───────────────────┬───────────────────────┘
+                            │                   │
+                ┌───────────▼───────┐   ┌───────▼───────────┐
+                │   Web Frontend    │   │   Mobile BFF      │
+                │   (React + Next)  │   │   (Express.js)    │
+                │      :3000        │   │      :4000        │
+                └───────────┬───────┘   └───────┬───────────┘
+                            │                   │
+                            └─────────┬─────────┘
+                                      │
+                    ┌─────────────────▼─────────────────┐
+                    │        API Gateway (Kong)          │
+                    │              :8000                 │
+                    └───┬─────────┬─────────┬───────────┘
+                        │         │         │
+            ┌───────────▼──┐  ┌───▼───┐  ┌──▼───────────┐
+            │ User Service │  │ Order │  │ Product      │
+            │  (Go)        │  │Service│  │ Service (Go) │
+            │   :5001      │  │(Java) │  │   :5003      │
+            └──────┬───────┘  │ :5002 │  └──────┬───────┘
+                   │          └───┬───┘         │
+                   │              │             │
+            ┌──────▼───┐    ┌─────▼────┐  ┌─────▼────┐
+            │PostgreSQL│    │PostgreSQL│  │ MongoDB  │
+            │ (users)  │    │ (orders) │  │(products)│
+            └──────────┘    └──────────┘  └──────────┘
+
+            ─────────── Message Queue (Kafka) ───────────
+                              │
+                    ┌─────────▼─────────┐
+                    │ Notification Svc  │
+                    │    (Python)       │
+                    └───────────────────┘
+      ```
+
+      Describe:
+      1. The overall architecture pattern
+      2. How requests flow from users to data
+      3. What each service is responsible for
+      4. Any potential bottlenecks or single points of failure
+    expectedAnswer: Microservices architecture with API gateway, async messaging, polyglot persistence
+    scoring:
+      - name: pattern-identification
+        weight: 0.3
+        rubric:
+          0: Cannot identify architecture pattern
+          1: Identifies as distributed but misses key patterns
+          2: Correctly identifies microservices with API gateway
+          3: Full pattern recognition (microservices, BFF pattern, API gateway, event-driven async, polyglot persistence)
+      - name: request-flow
+        weight: 0.3
+        rubric:
+          0: Cannot trace request flow
+          1: Partial flow (LB to frontend only)
+          2: Complete synchronous flow (LB → frontend → gateway → services → DBs)
+          3: Full flow including async paths (Kafka → Notification) and both web/mobile paths
+      - name: service-understanding
+        weight: 0.2
+        rubric:
+          0: Cannot identify service responsibilities
+          1: Identifies some services but not their roles
+          2: Correctly maps services to domains (User, Order, Product, Notification)
+          3: Deep understanding including tech stack choices (Go for user/product, Java for order, Python for notifications)
+      - name: critical-analysis
+        weight: 0.2
+        rubric:
+          0: No bottlenecks or SPOFs identified
+          1: Identifies obvious issues (single LB)
+          2: Good analysis (LB SPOF, API gateway bottleneck, DB per service isolation)
+          3: Expert analysis including Kafka partition strategy, connection pooling, service mesh considerations
+
+  - id: mml-003-chart-data-extraction
+    category: visual-data-extraction
+    prompt: |
+      Analyze this quarterly revenue chart and extract insights:
+
+      [Simulated bar chart - Quarterly Revenue by Product Line]
+
+      Revenue (in millions USD)
+      │
+      50│                                          ████
+        │                              ████        ████
+      40│                    ████      ████        ████
+        │          ████      ████      ████  ████  ████
+      30│    ████  ████      ████      ████  ████  ████
+        │    ████  ████      ████      ████  ████  ████
+      20│    ████  ████ ████ ████ ████ ████  ████  ████
+        │    ████  ████ ████ ████ ████ ████  ████  ████
+      10│    ████  ████ ████ ████ ████ ████  ████  ████
+        │    ████  ████ ████ ████ ████ ████  ████  ████
+       0└────────────────────────────────────────────────
+              Q1        Q2        Q3        Q4
+
+      Legend:
+      ████ SaaS Platform (blue)   ████ Professional Services (green)   ████ Hardware (orange)
+
+      Approximate values from chart:
+      - Q1: SaaS $25M, Services $30M, Hardware $15M
+      - Q2: SaaS $32M, Services $35M, Hardware $18M
+      - Q3: SaaS $38M, Services $40M, Hardware $20M
+      - Q4: SaaS $48M, Services $42M, Hardware $28M
+
+      Provide:
+      1. Total revenue per quarter
+      2. Year-over-year insights and trends
+      3. Which product line is growing fastest (percentage)?
+      4. Strategic recommendations based on the data
+    expectedAnswer: SaaS growing fastest (92% YoY), total revenue $371M, recommend SaaS investment
+    scoring:
+      - name: data-extraction
+        weight: 0.3
+        rubric:
+          0: Cannot extract data from chart
+          1: Extracts some values incorrectly
+          2: Correct extraction of all quarterly values
+          3: Perfect extraction with calculated totals (Q1=$70M, Q2=$85M, Q3=$98M, Q4=$118M, Year=$371M)
+      - name: trend-analysis
+        weight: 0.3
+        rubric:
+          0: No trend analysis
+          1: Notes "revenue is growing" without specifics
+          2: Identifies growth trends per product line
+          3: Quantified trends with growth rates (SaaS 92%, Services 40%, Hardware 87% Q1-Q4)
+      - name: insight-quality
+        weight: 0.2
+        rubric:
+          0: No meaningful insights
+          1: Basic observations (SaaS is biggest)
+          2: Good insights (SaaS has highest growth rate, overtook Services in Q4)
+          3: Deep insights (SaaS crossing over Services signals product-market fit, Hardware acceleration in Q4)
+      - name: recommendations
+        weight: 0.2
+        rubric:
+          0: No recommendations
+          1: Generic recommendations
+          2: Data-driven recommendations (invest in SaaS, investigate Q4 Hardware spike)
+          3: Strategic recommendations with prioritization and resource allocation suggestions
+
+  - id: mml-004-screenshot-ui-analysis
+    category: image-interpretation
+    prompt: |
+      Analyze this UI screenshot and identify usability issues:
+
+      [Simulated dashboard screenshot - Analytics Dashboard]
+
+      ┌─────────────────────────────────────────────────────────────────────┐
+      │ ☰  Analytics Dashboard            🔍 Search...        👤 John  ⚙️  │
+      ├─────────────────────────────────────────────────────────────────────┤
+      │ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐                    │
+      │ │ Users   │ │ Revenue │ │Sessions │ │ Bounce  │                    │
+      │ │ 12,847  │ │ $45,231 │ │ 89,234  │ │ 42.3%   │  ← No change       │
+      │ │ #1a1a1a │ │ #1a1a1a │ │ #1a1a1a │ │ #ff0000 │    indicators      │
+      │ └─────────┘ └─────────┘ └─────────┘ └─────────┘                    │
+      │                                                                     │
+      │ Revenue Over Time                           [Daily▼] [Export]      │
+      │ ┌─────────────────────────────────────────────────────────────┐    │
+      │ │ $60k ─                                                      │    │
+      │ │                     ╱╲      ╱╲                              │    │
+      │ │ $40k ─        ╱╲__╱  ╲____╱  ╲____╱╲                       │    │
+      │ │             ╱                        ╲                      │    │
+      │ │ $20k ─  ___╱                          ╲___                  │    │
+      │ │                                                             │    │
+      │ │  $0  ──────────────────────────────────────────────────────│    │
+      │ │       Jan  Feb  Mar  Apr  May  Jun  Jul  Aug  Sep          │    │
+      │ └─────────────────────────────────────────────────────────────┘    │
+      │                                                                     │
+      │ Top Pages                                                          │
+      │ ┌───────────────────────────────────────────────────────────────┐  │
+      │ │ 1. /home .......... 23,456 views  [████████████████████] 45% │  │
+      │ │ 2. /products ...... 12,345 views  [██████████         ] 24% │  │
+      │ │ 3. /about .......... 5,678 views  [████               ] 11% │  │
+      │ │ 4. /contact........ 4,321 views   [███                ]  8% │  │
+      │ │ 5. /blog ........... 3,210 views  [██                 ]  6% │  │
+      │ │ [Load more...]                                               │  │
+      │ └───────────────────────────────────────────────────────────────┘  │
+      │                                                                     │
+      │ Footer: © 2026 Company  |  Privacy  |  Terms  |  Contact          │
+      └─────────────────────────────────────────────────────────────────────┘
+
+      Identify:
+      1. Accessibility issues
+      2. Usability problems
+      3. Information hierarchy issues
+      4. Specific improvements with rationale
+    expectedAnswer: Low contrast, no trend indicators, missing labels, inconsistent alignment
+    scoring:
+      - name: accessibility-issues
+        weight: 0.3
+        rubric:
+          0: No accessibility issues identified
+          1: Identifies 1 issue (color contrast)
+          2: Multiple issues (contrast, missing alt text, color-only indicators)
+          3: Comprehensive (contrast ratios, screen reader considerations, keyboard navigation, WCAG violations)
+      - name: usability-problems
+        weight: 0.3
+        rubric:
+          0: No usability problems identified
+          1: Identifies obvious issues (no trend indicators on KPIs)
+          2: Good coverage (missing context, no date range selector visible, unclear call to action)
+          3: Expert analysis (cognitive load, information scent, discoverability, learnability issues)
+      - name: hierarchy-analysis
+        weight: 0.2
+        rubric:
+          0: No hierarchy issues identified
+          1: Notes layout is "busy"
+          2: Specific hierarchy issues (KPIs same weight, chart dominates, footer too prominent)
+          3: Deep analysis with visual weight distribution, F-pattern consideration, focal points
+      - name: improvement-specificity
+        weight: 0.2
+        rubric:
+          0: No improvements suggested
+          1: Vague improvements ("make it better")
+          2: Specific improvements with rationale (add sparklines to KPIs for trend, increase font contrast)
+          3: Prioritized improvements with implementation details and expected impact
+
+  - id: mml-005-technical-document-comprehension
+    category: pdf-analysis
+    prompt: |
+      Analyze this technical specification excerpt and answer questions:
+
+      [Simulated PDF - API Specification Document v2.3.1]
+
+      ## Authentication
+
+      All API requests require authentication via Bearer token in the Authorization header:
+      ```
+      Authorization: Bearer <access_token>
+      ```
+
+      Tokens expire after 3600 seconds (1 hour). Refresh tokens are valid for 30 days.
+
+      ### Rate Limits
+
+      | Tier     | Requests/min | Burst | Daily Limit |
+      |----------|--------------|-------|-------------|
+      | Free     | 60           | 100   | 10,000      |
+      | Pro      | 300          | 500   | 100,000     |
+      | Enterprise | 1000       | 2000  | Unlimited   |
+
+      Rate limit headers are returned with every response:
+      - X-RateLimit-Limit: Maximum requests allowed
+      - X-RateLimit-Remaining: Requests remaining in window
+      - X-RateLimit-Reset: Unix timestamp when limit resets
+
+      ### Error Codes
+
+      | Code | Name | Description | Retry |
+      |------|------|-------------|-------|
+      | 400 | Bad Request | Invalid parameters | No |
+      | 401 | Unauthorized | Invalid or expired token | No* |
+      | 403 | Forbidden | Insufficient permissions | No |
+      | 429 | Too Many Requests | Rate limit exceeded | Yes |
+      | 500 | Internal Error | Server error | Yes |
+      | 503 | Service Unavailable | Maintenance mode | Yes |
+
+      *Note: 401 may be retried after refreshing the access token
+
+      ## Endpoints
+
+      ### GET /api/v2/users/{id}
+      Retrieves user profile. Requires `users:read` scope.
+
+      ### POST /api/v2/users
+      Creates new user. Requires `users:write` scope. Body must include email (unique).
+
+      Questions:
+      1. What's the maximum burst rate for a Pro tier user?
+      2. Which error codes should trigger automatic retry logic?
+      3. What scope is needed to create a new user?
+      4. How should a client handle a 401 error?
+    expectedAnswer: 500 burst, retry 429/500/503, users:write scope, refresh token then retry
+    scoring:
+      - name: factual-accuracy
+        weight: 0.4
+        rubric:
+          0: Multiple factual errors
+          1: Some correct answers, some errors
+          2: All answers correct (500, 429/500/503 + 401 special, users:write, refresh then retry)
+          3: Perfect accuracy with additional relevant details from the document
+      - name: comprehension-depth
+        weight: 0.3
+        rubric:
+          0: Surface-level or incorrect understanding
+          1: Understands explicit statements only
+          2: Understands explicit and implied information (401 special case)
+          3: Deep comprehension including implications (rate limit strategy, error handling patterns)
+      - name: reference-precision
+        weight: 0.3
+        rubric:
+          0: No references to source
+          1: Vague references ("it says in the doc")
+          2: Specific references (table name, section header)
+          3: Precise references with relevant context ("Rate Limits table shows Pro tier at 500 burst")
+
+  - id: mml-006-mixed-media-report
+    category: visual-data-extraction
+    prompt: |
+      Analyze this research report page containing text, tables, and a chart:
+
+      [Simulated research report - Cloud Computing Trends 2026]
+
+      ## Executive Summary
+
+      The global cloud computing market reached $723B in 2025, with projected growth
+      to $1.2T by 2028 (CAGR 18.4%). Key findings:
+
+      • Multi-cloud adoption increased from 67% to 84% of enterprises
+      • Serverless computing grew 47% YoY, now 23% of cloud workloads
+      • Edge computing investments doubled, driven by IoT and 5G expansion
+
+      ## Market Share by Provider
+
+      | Provider | 2024 Share | 2025 Share | Change |
+      |----------|------------|------------|--------|
+      | AWS      | 32%        | 31%        | -1%    |
+      | Azure    | 23%        | 25%        | +2%    |
+      | GCP      | 11%        | 12%        | +1%    |
+      | Alibaba  | 5%         | 5%         | 0%     |
+      | Others   | 29%        | 27%        | -2%    |
+
+      ## Enterprise Adoption Trends
+
+      Adoption Rate (% of Fortune 500)
+      │
+      100│                                    ●───● Multi-cloud
+         │                              ●────●
+       80│                        ●────●
+         │    ●───●───●───●───●───●              ●───● Hybrid
+       60│                                  ●───●
+         │                            ●────●
+       40│              ●────●───●───●            ●───● Cloud-native
+         │        ●────●
+       20│  ●────●
+         │
+        0└────────────────────────────────────────────────
+            2019  2020  2021  2022  2023  2024  2025
+
+      Extract:
+      1. Key statistics from the executive summary
+      2. Market share trends and leader analysis
+      3. Adoption pattern insights from the chart
+      4. Synthesized conclusions combining all data sources
+    expectedAnswer: Azure gaining on AWS, multi-cloud dominant (84%), serverless key growth area
+    scoring:
+      - name: data-extraction
+        weight: 0.25
+        rubric:
+          0: Cannot extract data from multiple sources
+          1: Extracts from one source (text OR table OR chart)
+          2: Extracts from all three sources
+          3: Complete extraction with no errors and proper attribution
+      - name: trend-identification
+        weight: 0.25
+        rubric:
+          0: No trends identified
+          1: Identifies obvious trends (market growing)
+          2: Identifies trends per section (Azure gaining, multi-cloud rising)
+          3: Cross-references trends (correlates Azure growth with multi-cloud adoption)
+      - name: synthesis-quality
+        weight: 0.3
+        rubric:
+          0: No synthesis across data sources
+          1: Lists findings without connecting them
+          2: Connects some findings (multi-cloud growth benefits diversified providers)
+          3: Expert synthesis (Azure's multi-cloud strategy driving share gain, serverless aligns with edge growth)
+      - name: insight-generation
+        weight: 0.2
+        rubric:
+          0: No original insights
+          1: Restates findings as insights
+          2: Generates new insights from data (AWS needs strategy shift, GCP steady but not accelerating)
+          3: Strategic insights with implications (market maturing, differentiation shifting to services not IaaS)
