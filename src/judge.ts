@@ -1,7 +1,7 @@
 import type { Task, JudgeScore, ScoringCriterion, AgentRole } from './types';
 import { AGENT_SPEED_WEIGHTS, AGENT_TARGET_TIMES_MS, AGENT_MAX_TIMES_MS, AGENT_BONUS_TIMES_MS, AGENT_MAX_SPEED_BONUS } from './types';
 
-const DEFAULT_JUDGE = 'openai/gpt-5.2';
+const DEFAULT_JUDGE = 'anthropic/claude-opus-4-5';
 
 function buildJudgePrompt(task: Task, modelOutput: string): string {
   const criteriaText = task.scoring.map((c, i) => {

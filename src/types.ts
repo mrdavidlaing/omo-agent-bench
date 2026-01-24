@@ -111,26 +111,34 @@ export interface BenchmarkResult {
 
 export const FREE_MODELS = [
   'opencode/big-pickle',
-  'opencode/grok-code',
-  'opencode/minimax-m2.1-free',
   'opencode/gpt-5-nano',
-  'opencode/glm-4.7-free',
 ] as const;
 
 export const LOW_COST_MODELS = [
-  'openai/gpt-5-nano',
+  'opencode/glm-4.7',
+  'opencode/glm-4.6',
+  'opencode/kimi-k2',
+  'opencode/kimi-k2-thinking',
+  'opencode/qwen3-coder-480b',
+  'google/gemini-3-flash',
   'openai/gpt-5.1-codex-mini',
   'anthropic/claude-haiku-4-5',
-  'google/gemini-3-flash-preview',
+  'anthropic/claude-3-5-haiku-latest',
 ] as const;
 
 export const PREMIUM_MODELS = [
-  'anthropic/claude-opus-4-5',
-  'anthropic/claude-sonnet-4-5',
-  'google/gemini-3-pro-preview',
-  'openai/gpt-5.1-codex-max',
-  'openai/gpt-5.2-codex',
   'openai/gpt-5.2',
+  'openai/gpt-5.2-codex',
+  'openai/gpt-5.1',
+  'openai/gpt-5.1-codex',
+  'openai/gpt-5.1-codex-max',
+  'openai/gpt-5',
+  'openai/gpt-5-codex',
+  'google/gemini-3-pro',
+  'anthropic/claude-sonnet-4-5',
+  'anthropic/claude-sonnet-4',
+  'anthropic/claude-opus-4-5',
+  'anthropic/claude-opus-4-1',
 ] as const;
 
 export const ALL_MODELS = [...FREE_MODELS, ...LOW_COST_MODELS, ...PREMIUM_MODELS] as const;
