@@ -69,15 +69,15 @@ async function quickBench() {
         console.log(`  └${'─'.repeat(45)}`);
       }
 
-      const scores = await judgeOutput(task, runResult.output, JUDGE);
-      const totalScore = calculateTaskScore(scores, task.scoring);
+      const judgeResult = await judgeOutput(task, runResult.output, JUDGE);
+      const totalScore = calculateTaskScore(judgeResult.scores, task.scoring);
       
       const pct = (totalScore * 100).toFixed(0);
       const time = (runResult.durationMs / 1000).toFixed(1);
       
       if (VERBOSE) {
         console.log(`  ⚖️  JUDGE SCORES:`);
-        scores.forEach(s => {
+        judgeResult.scores.forEach(s => {
           console.log(`     ${s.criterion}: ${s.score}/3 - ${truncate(s.reasoning, 60)}`);
         });
         console.log(`  📊 TOTAL: ${pct}% (${time}s)`);

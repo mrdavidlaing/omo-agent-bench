@@ -131,14 +131,14 @@ async function runBenchmark(
         }
 
         console.log(`  ⚖️  Judging output...`);
-        const scores = await judgeOutput(task, runResult.output, judgeModel);
-        const qualityScore = calculateTaskScore(scores, task.scoring);
+        const judgeResult = await judgeOutput(task, runResult.output, judgeModel);
+        const qualityScore = calculateTaskScore(judgeResult.scores, task.scoring);
         const taskDurationMs = Date.now() - start;
         const { effectiveScore, speedPenalty, speedBonus } = calculateEffectiveScore(qualityScore, taskDurationMs, agentRole);
 
         if (verbose) {
           console.log(`  │ JUDGE SCORES:`);
-          scores.forEach(s => {
+          judgeResult.scores.forEach(s => {
             console.log(`  │   ${s.criterion}: ${s.score}/3 - ${truncate(s.reasoning, 50)}`);
           });
           console.log(`  │ QUALITY: ${(qualityScore * 100).toFixed(1)}%`);
@@ -176,7 +176,7 @@ async function runBenchmark(
         taskResults.push({
           taskId: task.id,
           modelOutput: runResult.output,
-          scores,
+          scores: judgeResult.scores,
           qualityScore,
           speedBonus,
           speedPenalty,
@@ -185,6 +185,8 @@ async function runBenchmark(
           tokens: runResult.tokens,
           cost: runResult.cost,
           costEfficiency: runResult.cost && runResult.cost > 0 ? qualityScore / runResult.cost : undefined,
+          judgeTokens: judgeResult.tokens,
+          judgeCost: judgeResult.cost,
         });
       }
 
@@ -330,8 +332,8 @@ async function runCategoryBenchmark(
         }
 
         console.log(`  ⚖️  Judging output...`);
-        const scores = await judgeOutput(task, runResult.output, judgeModel);
-        const qualityScore = calculateTaskScore(scores, task.scoring);
+        const judgeResult = await judgeOutput(task, runResult.output, judgeModel);
+        const qualityScore = calculateTaskScore(judgeResult.scores, task.scoring);
         const taskDurationMs = Date.now() - start;
         const effectiveScore = qualityScore;
         const speedBonus = 0;
@@ -339,7 +341,7 @@ async function runCategoryBenchmark(
 
         if (verbose) {
           console.log(`  │ JUDGE SCORES:`);
-          scores.forEach(s => {
+          judgeResult.scores.forEach(s => {
             console.log(`  │   ${s.criterion}: ${s.score}/3 - ${truncate(s.reasoning, 50)}`);
           });
           console.log(`  │ QUALITY: ${(qualityScore * 100).toFixed(1)}%`);
@@ -366,7 +368,7 @@ async function runCategoryBenchmark(
         taskResults.push({
           taskId: task.id,
           modelOutput: runResult.output,
-          scores,
+          scores: judgeResult.scores,
           qualityScore,
           speedBonus,
           speedPenalty,
@@ -375,6 +377,8 @@ async function runCategoryBenchmark(
           tokens: runResult.tokens,
           cost: runResult.cost,
           costEfficiency: runResult.cost && runResult.cost > 0 ? qualityScore / runResult.cost : undefined,
+          judgeTokens: judgeResult.tokens,
+          judgeCost: judgeResult.cost,
         });
       }
 

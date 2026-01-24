@@ -1,5 +1,6 @@
-import type { Task, JudgeScore, ScoringCriterion, AgentRole } from './types';
+import type { Task, JudgeScore, ScoringCriterion, AgentRole, TokenMetrics } from './types';
 import { AGENT_SPEED_WEIGHTS, AGENT_TARGET_TIMES_MS, AGENT_MAX_TIMES_MS, AGENT_BONUS_TIMES_MS, AGENT_MAX_SPEED_BONUS, DEFAULT_JUDGE } from './types';
+import { parseJsonEvents } from './parser';
 
 function buildJudgePrompt(task: Task, modelOutput: string): string {
   const criteriaText = task.scoring.map((c, i) => {
@@ -38,8 +39,14 @@ Respond in this exact JSON format:
 Only respond with valid JSON, no other text.`;
 }
 
-async function runJudge(model: string, prompt: string, timeoutMs = 180000): Promise<string> {
-  const proc = Bun.spawn(['opencode', 'run', '-m', model, prompt], {
+interface JudgeResult {
+  text: string;
+  tokens?: TokenMetrics;
+  cost?: number;
+}
+
+async function runJudge(model: string, prompt: string, timeoutMs = 180000): Promise<JudgeResult> {
+  const proc = Bun.spawn(['opencode', 'run', '--format', 'json', '-m', model, prompt], {
     stdout: 'pipe',
     stderr: 'pipe',
   });
@@ -52,45 +59,62 @@ async function runJudge(model: string, prompt: string, timeoutMs = 180000): Prom
   });
 
   const resultPromise = (async () => {
-    const output = await new Response(proc.stdout).text();
+    const jsonOutput = await new Response(proc.stdout).text();
     await proc.exited;
-    return output.trim();
+    const parsed = parseJsonEvents(jsonOutput);
+    return parsed;
   })();
 
   return Promise.race([resultPromise, timeoutPromise]);
+}
+
+export interface JudgeOutputResult {
+  scores: JudgeScore[];
+  tokens?: TokenMetrics;
+  cost?: number;
 }
 
 export async function judgeOutput(
   task: Task, 
   modelOutput: string,
   judgeModel: string = DEFAULT_JUDGE
-): Promise<JudgeScore[]> {
+): Promise<JudgeOutputResult> {
   const prompt = buildJudgePrompt(task, modelOutput);
   
   try {
-    const output = await runJudge(judgeModel, prompt);
+    const result = await runJudge(judgeModel, prompt);
     
-    const jsonMatch = output.match(/\{[\s\S]*\}/);
+    const jsonMatch = result.text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
       console.error('  ⚠️ Judge did not return valid JSON');
-      console.error(`  ⚠️ Raw output (first 500 chars): ${output.substring(0, 500)}`);
-      return task.scoring.map(c => ({
-        criterion: c.name,
-        score: 0,
-        reasoning: 'Judge failed to parse output',
-      }));
+      console.error(`  ⚠️ Raw output (first 500 chars): ${result.text.substring(0, 500)}`);
+      return {
+        scores: task.scoring.map(c => ({
+          criterion: c.name,
+          score: 0,
+          reasoning: 'Judge failed to parse output',
+        })),
+        tokens: result.tokens,
+        cost: result.cost,
+      };
     }
     
     const parsed = JSON.parse(jsonMatch[0]);
-    return parsed.scores as JudgeScore[];
+    return {
+      scores: parsed.scores as JudgeScore[],
+      tokens: result.tokens,
+      cost: result.cost,
+    };
     
   } catch (error) {
     console.error(`  ⚠️ Judge error: ${(error as Error).message}`);
-    return task.scoring.map(c => ({
-      criterion: c.name,
-      score: 0,
-      reasoning: 'Judge execution failed',
-    }));
+    return {
+      scores: task.scoring.map(c => ({
+        criterion: c.name,
+        score: 0,
+        reasoning: 'Judge execution failed',
+      })),
+    };
   }
 }
 

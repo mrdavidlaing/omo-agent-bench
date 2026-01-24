@@ -161,6 +161,12 @@ export function printResults(results: BenchmarkResult): void {
     }, 0);
   }, 0);
 
+  const grandTotalJudgeCost = Object.values(results.results).reduce((sum, modelResult) => {
+    return sum + modelResult.agents.reduce((s, a) => {
+      return s + a.tasks.reduce((t, task) => t + (task.judgeCost ?? 0), 0);
+    }, 0);
+  }, 0);
+
   const grandTotalTokens = Object.values(results.results).reduce((sum, modelResult) => {
     return sum + modelResult.agents.reduce((s, a) => {
       return s + a.tasks.reduce((t, task) => {
@@ -170,14 +176,40 @@ export function printResults(results: BenchmarkResult): void {
     }, 0);
   }, 0);
 
-  if (grandTotalCost > 0 || grandTotalTokens > 0) {
+  const grandTotalJudgeTokens = Object.values(results.results).reduce((sum, modelResult) => {
+    return sum + modelResult.agents.reduce((s, a) => {
+      return s + a.tasks.reduce((t, task) => {
+        if (!task.judgeTokens) return t;
+        return t + task.judgeTokens.input + task.judgeTokens.output + task.judgeTokens.reasoning;
+      }, 0);
+    }, 0);
+  }, 0);
+
+  if (grandTotalCost > 0 || grandTotalTokens > 0 || grandTotalJudgeCost > 0 || grandTotalJudgeTokens > 0) {
     console.log('\n' + '-'.repeat(80));
     console.log('💵 BENCHMARK TOTALS:');
     if (grandTotalTokens > 0) {
-      console.log(`   Total Tokens: ${(grandTotalTokens / 1000).toFixed(0)}k tokens`);
+      console.log(`   Model Tokens: ${(grandTotalTokens / 1000).toFixed(0)}k tokens`);
     }
     if (grandTotalCost > 0) {
-      console.log(`   Total Cost: $${grandTotalCost.toFixed(3)}`);
+      console.log(`   Model Cost: $${grandTotalCost.toFixed(3)}`);
+    }
+    if (grandTotalJudgeTokens > 0) {
+      console.log(`   Judge Tokens: ${(grandTotalJudgeTokens / 1000).toFixed(0)}k tokens (${results.judge})`);
+    }
+    if (grandTotalJudgeCost > 0) {
+      console.log(`   Judge Cost: $${grandTotalJudgeCost.toFixed(3)} (${results.judge})`);
+    }
+    const combinedCost = grandTotalCost + grandTotalJudgeCost;
+    const combinedTokens = grandTotalTokens + grandTotalJudgeTokens;
+    if (combinedCost > 0 || combinedTokens > 0) {
+      console.log(`   ────────────────────`);
+      if (combinedTokens > 0) {
+        console.log(`   Total Tokens: ${(combinedTokens / 1000).toFixed(0)}k tokens`);
+      }
+      if (combinedCost > 0) {
+        console.log(`   Total Cost: $${combinedCost.toFixed(3)}`);
+      }
     }
   }
 

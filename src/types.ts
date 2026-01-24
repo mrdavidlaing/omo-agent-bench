@@ -87,6 +87,8 @@ export interface TaskResult {
   cost?: number;
   tokenEfficiency?: number;
   costEfficiency?: number;
+  judgeTokens?: TokenMetrics;
+  judgeCost?: number;
 }
 
 export interface AgentResult {
