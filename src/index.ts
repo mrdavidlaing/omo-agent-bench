@@ -114,6 +114,8 @@ async function runBenchmark(
             speedPenalty: 0,
             effectiveScore: 0,
             durationMs: runResult.durationMs,
+            tokens: runResult.tokens,
+            cost: runResult.cost,
           });
           continue;
         }
@@ -146,6 +148,21 @@ async function runBenchmark(
           if (speedPenalty > 0) {
             console.log(`  │ SPEED PENALTY: -${(speedPenalty * 100).toFixed(1)}%`);
           }
+          if (runResult.tokens) {
+            const t = runResult.tokens;
+            const totalTokens = t.input + t.output + t.reasoning;
+            console.log(`  │ TOKENS: ${(totalTokens / 1000).toFixed(1)}k (in: ${(t.input / 1000).toFixed(1)}k, out: ${(t.output / 1000).toFixed(1)}k, reasoning: ${(t.reasoning / 1000).toFixed(1)}k)`);
+            if (t.cache.read > 0 || t.cache.write > 0) {
+              console.log(`  │ CACHE: read ${(t.cache.read / 1000).toFixed(1)}k, write ${(t.cache.write / 1000).toFixed(1)}k`);
+            }
+          }
+          if (runResult.cost !== undefined) {
+            console.log(`  │ COST: $${runResult.cost.toFixed(4)}`);
+            if (qualityScore > 0 && runResult.cost > 0) {
+              const costEfficiency = qualityScore / runResult.cost;
+              console.log(`  │ EFFICIENCY: ${costEfficiency.toFixed(1)} quality per $`);
+            }
+          }
           console.log(`  └─ EFFECTIVE: ${(effectiveScore * 100).toFixed(1)}% ${'─'.repeat(22)}`);
         } else {
           const speedInfo = speedBonus > 0 
@@ -165,6 +182,9 @@ async function runBenchmark(
           speedPenalty,
           effectiveScore,
           durationMs: taskDurationMs,
+          tokens: runResult.tokens,
+          cost: runResult.cost,
+          costEfficiency: runResult.cost && runResult.cost > 0 ? qualityScore / runResult.cost : undefined,
         });
       }
 
@@ -293,6 +313,8 @@ async function runCategoryBenchmark(
             speedPenalty: 0,
             effectiveScore: 0,
             durationMs: runResult.durationMs,
+            tokens: runResult.tokens,
+            cost: runResult.cost,
           });
           continue;
         }
@@ -311,7 +333,6 @@ async function runCategoryBenchmark(
         const scores = await judgeOutput(task, runResult.output, judgeModel);
         const qualityScore = calculateTaskScore(scores, task.scoring);
         const taskDurationMs = Date.now() - start;
-        // For category benchmarks, use a default speed calculation (no agent-specific tuning yet)
         const effectiveScore = qualityScore;
         const speedBonus = 0;
         const speedPenalty = 0;
@@ -322,6 +343,21 @@ async function runCategoryBenchmark(
             console.log(`  │   ${s.criterion}: ${s.score}/3 - ${truncate(s.reasoning, 50)}`);
           });
           console.log(`  │ QUALITY: ${(qualityScore * 100).toFixed(1)}%`);
+          if (runResult.tokens) {
+            const t = runResult.tokens;
+            const totalTokens = t.input + t.output + t.reasoning;
+            console.log(`  │ TOKENS: ${(totalTokens / 1000).toFixed(1)}k (in: ${(t.input / 1000).toFixed(1)}k, out: ${(t.output / 1000).toFixed(1)}k, reasoning: ${(t.reasoning / 1000).toFixed(1)}k)`);
+            if (t.cache.read > 0 || t.cache.write > 0) {
+              console.log(`  │ CACHE: read ${(t.cache.read / 1000).toFixed(1)}k, write ${(t.cache.write / 1000).toFixed(1)}k`);
+            }
+          }
+          if (runResult.cost !== undefined) {
+            console.log(`  │ COST: $${runResult.cost.toFixed(4)}`);
+            if (qualityScore > 0 && runResult.cost > 0) {
+              const costEfficiency = qualityScore / runResult.cost;
+              console.log(`  │ EFFICIENCY: ${costEfficiency.toFixed(1)} quality per $`);
+            }
+          }
           console.log(`  └─ EFFECTIVE: ${(effectiveScore * 100).toFixed(1)}% ${'─'.repeat(22)}`);
         } else {
           console.log(`  📊 Score: ${(effectiveScore * 100).toFixed(1)}%`);
@@ -336,6 +372,9 @@ async function runCategoryBenchmark(
           speedPenalty,
           effectiveScore,
           durationMs: taskDurationMs,
+          tokens: runResult.tokens,
+          cost: runResult.cost,
+          costEfficiency: runResult.cost && runResult.cost > 0 ? qualityScore / runResult.cost : undefined,
         });
       }
 
