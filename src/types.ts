@@ -143,6 +143,8 @@ export const PREMIUM_MODELS = [
 
 export const ALL_MODELS = [...FREE_MODELS, ...LOW_COST_MODELS, ...PREMIUM_MODELS] as const;
 
+export const DEFAULT_JUDGE = 'anthropic/claude-opus-4-5';
+
 export const AGENT_ROLES: AgentRole[] = [
   'sisyphus',
   'atlas',

@@ -5,9 +5,7 @@ import { loadAllTasks, loadAgentTasks, listAgents, loadAllCategoryTasks, loadCat
 import { runTaskWithModel } from './runner';
 import { judgeOutput, calculateTaskScore, calculateEffectiveScore } from './judge';
 import { printResults, saveResults, saveRecommendedConfig } from './reporter';
-import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, CATEGORIES, type AgentRole, type Category, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
-
-const DEFAULT_JUDGE = 'anthropic/claude-opus-4-5';
+import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, CATEGORIES, DEFAULT_JUDGE, type AgentRole, type Category, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
 
 function truncate(str: string, maxLen: number): string {
   if (str.length <= maxLen) return str;
