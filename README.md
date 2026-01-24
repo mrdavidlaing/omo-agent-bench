@@ -1,127 +1,196 @@
-# gitclean
+# omo-agent-bench
 
-A simple CLI tool that helps you keep your git repository clean by removing merged branches.
+Agent Role Benchmark suite for [oh-my-opencode](https://github.com/oh-my-opencode/oh-my-opencode) - a comprehensive tool for testing LLM model performance across different agent roles and categories.
 
-## Features
+## Overview
 
-- 🧹 Remove merged branches locally
-- 👀 Preview changes with `--dry-run` flag
-- 🌐 Clean remote branches with `--remote` flag
-- 🚫 Skip important branches with `--exclude` flag
-- ⚡ Fast and safe operations with confirmations
+This benchmark suite evaluates LLM models across:
+- **Agent-based tasks**: Direct agent role benchmarks (sisyphus, oracle, explore, etc.)
+- **Category-based delegation** (v3.0): Tasks routed via semantic categories (writing, visual-engineering, etc.)
+- **Skills benchmarks** (v3.0): Tests for skill injection effectiveness (git-master, playwright, frontend-ui-ux)
+
+## Requirements
+
+- [Bun](https://bun.sh) runtime
+- [oh-my-opencode](https://github.com/oh-my-opencode/oh-my-opencode) CLI installed and configured
 
 ## Installation
 
 ```bash
-# Global installation
-npm install -g gitclean
-
-# Local installation
-npm install gitclean
+bun install
 ```
 
 ## Usage
 
-### Basic Usage
+### List Available Agents and Tasks
 
 ```bash
-# Preview what branches would be deleted (recommended first step)
-gitclean --dry-run
-
-# Remove merged local branches
-gitclean
-
-# Remove merged branches from both local and remote
-gitclean --remote
-
-# Exclude specific branches from deletion
-gitclean --exclude main,develop,staging
-
-# Combine flags
-gitclean --dry-run --remote --exclude main,develop
+bun src/index.ts list
 ```
 
-### Command Line Options
+### Run Benchmarks
 
-| Option | Description | Example |
-|--------|-------------|---------|
-| `--dry-run` | Preview what would be deleted without actually deleting | `gitclean --dry-run` |
-| `--remote` | Also clean up remote branches (origin) | `gitclean --remote` |
-| `--exclude` | Comma-separated list of branches to skip | `gitclean --exclude main,develop` |
-| `--help` | Show help information | `gitclean --help` |
-| `--version` | Show version information | `gitclean --version` |
-
-### Examples
-
-**Safe workflow:**
 ```bash
-# 1. First, see what would be deleted
-gitclean --dry-run
+# Run all models
+bun src/index.ts run --all
 
-# 2. If it looks good, run without dry-run
-gitclean
+# Run specific tier
+bun src/index.ts run --free           # Free models only
+bun src/index.ts run --low-cost       # Low-cost models
+bun src/index.ts run --premium        # Premium models
 
-# 3. For remote cleanup
-gitclean --dry-run --remote
-gitclean --remote
+# Run specific model
+bun src/index.ts run --model openai/gpt-5.2
+
+# Run specific agent
+bun src/index.ts run --agent oracle --model openai/gpt-5.2
+
+# Run category benchmark (v3.0)
+bun src/index.ts run --category writing --model openai/gpt-5.2
+
+# Combined options
+bun src/index.ts run --all --save --config
 ```
 
-**Exclude important branches:**
+### View Results
+
 ```bash
-# Keep main and develop branches
-gitclean --exclude main,develop
-
-# Keep multiple protected branches
-gitclean --exclude main,develop,staging,production
+bun src/index.ts results
 ```
 
-## Safety Features
+## oh-my-opencode v3.0 Compatibility
 
-- **Dry Run Mode**: Always preview changes before applying them
-- **Confirmation**: Interactive confirmation before deleting branches
-- **Protected Branches**: Common branches like `main`, `master`, `develop` are excluded by default
-- **Remote Safety**: Requires explicit `--remote` flag to touch remote branches
+This benchmark suite is updated for **oh-my-opencode v3.0** (released 2026-01-24).
 
-## What it does
+### Supported Agents
 
-### Local Branch Cleaning
-- Scans all local branches
-- Identifies branches that have been merged into the current branch
-- Offers to delete them safely
+| Agent | Tasks | Description |
+|-------|-------|-------------|
+| `sisyphus` | 10 | Primary orchestrator - task classification and delegation |
+| `atlas` | 6 | Master orchestrator - multi-agent workflow coordination |
+| `oracle` | 6 | Consultation, debugging, architecture review |
+| `librarian` | 7 | Documentation lookup, GitHub search, research synthesis |
+| `explore` | 6 | Fast codebase grep, pattern matching |
+| `multimodal-looker` | 6 | PDF/image analysis (Gemini 3 Flash) |
+| `prometheus` | 6 | Strategic planning, requirement gathering |
+| `metis` | 6 | Plan consultation, pre-planning analysis |
+| `momus` | 6 | Plan validation, critique |
+| `sisyphus-junior` | 6 | Delegated task execution |
 
-### Remote Branch Cleaning
-- Scans remote branches on `origin`
-- Identifies remote branches that have been merged
-- Deletes them from the remote repository
-- Also cleans up local tracking references
+Legacy agents (`infrastructure-engineer`, `supply-chain-engineer`) remain available for backward compatibility.
 
-## Requirements
+### Category-Based Benchmarks (v3.0)
 
-- Node.js 14 or higher
-- Git repository with at least one remote (for `--remote` functionality)
+Categories replace direct agent calls for task routing in v3.0:
 
-## Contributing
+| Category | Tasks | Model | Use Case |
+|----------|-------|-------|----------|
+| `visual-engineering` | 6 | Gemini 3 Pro | Frontend, UI/UX, styling |
+| `writing` | 6 | Gemini 3 Flash | Documentation, prose, technical writing |
 
-1. Fork the repository
-2. Create your feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+Run category benchmarks with:
+
+```bash
+bun src/index.ts run --category writing
+bun src/index.ts run --category visual-engineering
+```
+
+### Skills Benchmarks (v3.0)
+
+Skills inject specialized knowledge into delegated tasks. Located in `tasks/skills/`:
+
+| Skill | Tasks | Purpose |
+|-------|-------|---------|
+| `git-master` | 4 | Git commits, rebasing, history management |
+| `playwright` | 4 | Browser automation, E2E testing |
+| `frontend-ui-ux` | 4 | Design principles, typography, color |
+
+Skills are tested via category+skill combinations.
+
+## Model Tiers
+
+### Free Models
+- `opencode/big-pickle`
+- `opencode/grok-code`
+- `opencode/minimax-m2.1-free`
+- `opencode/gpt-5-nano`
+- `opencode/glm-4.7-free`
+
+### Low-Cost Models
+- `openai/gpt-5-nano`
+- `openai/gpt-5.1-codex-mini`
+- `anthropic/claude-haiku-4-5`
+- `google/gemini-3-flash-preview`
+
+### Premium Models
+- `anthropic/claude-opus-4-5`
+- `anthropic/claude-sonnet-4-5`
+- `google/gemini-3-pro-preview`
+- `openai/gpt-5.1-codex-max`
+- `openai/gpt-5.2-codex`
+- `openai/gpt-5.2`
+
+## Scoring
+
+Tasks are scored using an LLM judge (default: `openai/gpt-5.2`) on multiple criteria:
+- **Quality Score**: Based on task-specific rubrics (0-3 scale per criterion)
+- **Speed Bonus/Penalty**: Agent-specific timing adjustments
+- **Effective Score**: Final score combining quality and speed
+
+Speed weights vary by agent type:
+- `explore`: High speed weight (0.35) - fast responses correlate with quality
+- `prometheus`: Minimal speed weight (0.03) - planning benefits from depth
+- `sisyphus-junior`: Medium-high (0.20) - delegated tasks should be quick
+
+## Directory Structure
+
+```
+tasks/
+├── sisyphus.yaml           # Main orchestrator tasks
+├── atlas.yaml              # Master orchestrator tasks (v3.0)
+├── oracle.yaml             # Consultation/debugging tasks
+├── librarian.yaml          # Documentation/research tasks
+├── explore.yaml            # Codebase search tasks
+├── prometheus.yaml         # Strategic planning tasks (v3.0)
+├── metis.yaml              # Plan consultation tasks (v3.0)
+├── momus.yaml              # Plan validation tasks (v3.0)
+├── multimodal-looker.yaml  # Image/PDF analysis tasks (v3.0)
+├── sisyphus-junior.yaml    # Delegated execution tasks (v3.0)
+├── infrastructure.yaml     # IaC/K8s tasks (legacy)
+├── supply-chain.yaml       # Nix/Docker tasks (legacy)
+├── categories/
+│   ├── writing.yaml        # Writing category tasks (v3.0)
+│   └── visual-engineering.yaml  # Visual engineering tasks (v3.0)
+└── skills/
+    ├── git-master-skill.yaml     # Git skill tasks (v3.0)
+    ├── playwright-skill.yaml     # Browser automation tasks (v3.0)
+    └── frontend-ui-ux-skill.yaml # UI/UX skill tasks (v3.0)
+```
+
+## CLI Options
+
+```
+Run Options:
+  --all                 Run ALL models (free + low-cost + premium)
+  --free                Run free models only
+  --low-cost            Run low-cost paid models only
+  --premium             Run premium models only
+  --model <model>       Test specific model (can repeat)
+  --agent <agent>       Test specific agent role (can repeat)
+  --category <cat>      Test specific category v3.0 (can repeat)
+  --judge <model>       Judge model to use [default: openai/gpt-5.2]
+  --save                Save results to file
+  --config              Generate recommended oh-my-opencode config
+  --verbose, -v         Show prompts, outputs, and detailed judge scores
+```
+
+## Version Compatibility
+
+| Benchmark Suite | oh-my-opencode Version | Notes |
+|-----------------|------------------------|-------|
+| v0.1.0 | v3.0+ | Full v3.0 support (agents, categories, skills) |
+| v0.0.x | v2.x | Legacy 7-agent model |
 
 ## License
 
-MIT License - see the [LICENSE](LICENSE) file for details.
-
-## FAQ
-
-**Q: Will it delete my main branch?**
-A: No. The tool excludes common protected branches like `main`, `master`, and `develop` by default.
-
-**Q: Can I recover deleted branches?**
-A: Local branches can be recovered using `git reflog` if acted upon quickly. Remote branches require recreation.
-
-**Q: Does it work with other remote names besides 'origin'?**
-A: Currently, `--remote` only works with `origin`. Support for multiple remotes is planned.
-
-**Q: What if a branch is merged but I still need it?**
-A: Use the `--exclude` flag to protect branches you want to keep, or run with `--dry-run` to review before deletion.
+MIT
