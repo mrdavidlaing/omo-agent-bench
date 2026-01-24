@@ -138,7 +138,6 @@ export const PREMIUM_MODELS = [
   'anthropic/claude-sonnet-4-5',
   'anthropic/claude-sonnet-4',
   'anthropic/claude-opus-4-5',
-  'anthropic/claude-opus-4-1',
 ] as const;
 
 export const ALL_MODELS = [...FREE_MODELS, ...LOW_COST_MODELS, ...PREMIUM_MODELS] as const;
