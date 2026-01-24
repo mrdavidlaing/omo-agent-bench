@@ -1,0 +1,217 @@
+# Skill benchmark for oh-my-opencode v3.0 'frontend-ui-ux' skill
+# Skills inject specialized knowledge into delegated tasks
+# Usage: delegate_task(category="visual-engineering", skills=["frontend-ui-ux"])
+#
+# The frontend-ui-ux skill provides expertise in:
+# - Design principles (hierarchy, spacing, alignment)
+# - Typography (scale, pairing, readability)
+# - Color theory (contrast, accessibility, palettes)
+# - UI patterns and component design
+# - User experience and interaction design
+
+skill: frontend-ui-ux
+description: Design principles, typography, color theory, and UX patterns (skill-based delegation)
+
+tasks:
+  - id: skill-ux-001
+    category: design-system
+    prompt: |
+      Create a typography scale for a SaaS dashboard application.
+
+      Requirements:
+      - Define font sizes for: display, h1-h4, body, small, caption
+      - Include line heights and letter spacing
+      - Choose appropriate font weights
+      - Provide CSS custom properties or Tailwind config
+      - Ensure WCAG 2.1 AA readability compliance
+
+      Consider:
+      - Data-dense interfaces with tables and charts
+      - Long-form content in help sections
+      - Mobile responsiveness
+    scoring:
+      - name: scale-system
+        weight: 0.3
+        rubric:
+          0: Random font sizes
+          1: Basic sizes without system
+          2: Consistent scale (e.g., modular scale)
+          3: Well-reasoned scale with mathematical relationship
+      - name: readability
+        weight: 0.25
+        rubric:
+          0: Poor readability (too small, cramped)
+          1: Adequate but not optimized
+          2: Good line heights and spacing
+          3: Excellent - optimized for data-dense UI and long-form
+      - name: implementation
+        weight: 0.25
+        rubric:
+          0: No code, just descriptions
+          1: Basic CSS
+          2: CSS custom properties or Tailwind config
+          3: Complete system with responsive variants and utilities
+      - name: accessibility
+        weight: 0.2
+        rubric:
+          0: No accessibility consideration
+          1: Mentions minimum sizes
+          2: WCAG compliant sizes and contrast
+          3: Full accessibility with scalable units, minimum touch targets
+
+  - id: skill-ux-002
+    category: color-palette
+    prompt: |
+      Design a color palette for a fintech application that needs to convey:
+      - Trust and professionalism
+      - Clear data visualization (charts, indicators)
+      - Status states (success, warning, error, info)
+      - Support for dark mode
+
+      Provide:
+      - Primary and secondary brand colors
+      - Semantic colors for UI states
+      - Neutral scale for text and backgrounds
+      - Data visualization palette (6+ distinct colors)
+      - Hex values with CSS custom properties
+      - WCAG AA contrast ratios for text combinations
+    scoring:
+      - name: brand-colors
+        weight: 0.2
+        rubric:
+          0: Clashing or unprofessional colors
+          1: Basic palette, lacks cohesion
+          2: Professional palette appropriate for fintech
+          3: Excellent - conveys trust, has personality, works across contexts
+      - name: semantic-states
+        weight: 0.25
+        rubric:
+          0: Missing or confusing status colors
+          1: Has basic red/green
+          2: Complete status palette with variations
+          3: Comprehensive with subtle and bold variants, colorblind-safe
+      - name: dark-mode
+        weight: 0.25
+        rubric:
+          0: No dark mode consideration
+          1: Basic inversion
+          2: Proper dark palette with adjusted saturation
+          3: Excellent dark mode with preserved contrast and hierarchy
+      - name: accessibility
+        weight: 0.3
+        rubric:
+          0: No contrast checking
+          1: Some combinations pass AA
+          2: All text combinations pass AA
+          3: Full documentation of contrast ratios, AAA for critical text
+
+  - id: skill-ux-003
+    category: component-design
+    prompt: |
+      Design a data table component for displaying financial transactions.
+
+      Features needed:
+      - Sortable columns
+      - Row selection (single and multi)
+      - Inline actions (view, edit, delete)
+      - Pagination with page size selector
+      - Empty and loading states
+      - Responsive behavior on mobile
+
+      Provide:
+      - Visual design specifications (spacing, typography, colors)
+      - Interaction patterns for each feature
+      - Mobile adaptation strategy
+      - Accessibility requirements
+    scoring:
+      - name: visual-design
+        weight: 0.25
+        rubric:
+          0: No visual specs
+          1: Basic styling mentioned
+          2: Clear spacing, typography, color specs
+          3: Comprehensive design system integration, visual hierarchy
+      - name: interaction-design
+        weight: 0.3
+        rubric:
+          0: Features listed but no UX detail
+          1: Basic interaction descriptions
+          2: Clear patterns for sort, select, actions
+          3: Excellent - keyboard nav, focus states, confirmation dialogs
+      - name: responsive-strategy
+        weight: 0.25
+        rubric:
+          0: Desktop only
+          1: Generic "stack on mobile"
+          2: Specific mobile adaptation (card view, horizontal scroll)
+          3: Progressive disclosure, priority columns, touch-optimized
+      - name: accessibility
+        weight: 0.2
+        rubric:
+          0: No a11y consideration
+          1: Mentions screen readers
+          2: ARIA roles, keyboard navigation
+          3: Full a11y - live regions for updates, focus management
+
+  - id: skill-ux-004
+    category: ux-audit
+    prompt: |
+      Review this checkout flow mockup and provide UX improvement recommendations:
+
+      ```
+      Step 1: Cart Review
+      - Product list (image, name, price, quantity dropdown)
+      - "Remove" link per item
+      - Subtotal at bottom
+      - "Continue to Shipping" button
+
+      Step 2: Shipping
+      - Full address form (all fields required, no autofill)
+      - Shipping method radio buttons
+      - "Continue to Payment" button
+
+      Step 3: Payment
+      - Credit card form (number, expiry, CVV)
+      - "Same as shipping" checkbox for billing
+      - "Place Order" button
+
+      Step 4: Confirmation
+      - "Thank you" message
+      - Order number
+      - Email confirmation note
+      ```
+
+      Identify UX issues and provide specific recommendations for:
+      - Reducing friction and cart abandonment
+      - Improving form usability
+      - Building trust and confidence
+      - Mobile optimization
+    scoring:
+      - name: issue-identification
+        weight: 0.3
+        rubric:
+          0: Superficial or missed major issues
+          1: Identifies obvious problems
+          2: Finds significant friction points
+          3: Comprehensive audit catching subtle UX issues
+      - name: recommendations
+        weight: 0.35
+        rubric:
+          0: Vague suggestions
+          1: Basic improvements
+          2: Specific, actionable recommendations
+          3: Prioritized recommendations with rationale and examples
+      - name: conversion-focus
+        weight: 0.2
+        rubric:
+          0: No mention of business goals
+          1: Generic conversion tips
+          2: Specific cart abandonment reduction tactics
+          3: Data-informed suggestions (guest checkout, progress indication)
+      - name: mobile-considerations
+        weight: 0.15
+        rubric:
+          0: Desktop-only thinking
+          1: Mentions mobile
+          2: Specific mobile UX improvements
+          3: Mobile-first recommendations with thumb zones, input types

@@ -1,0 +1,227 @@
+# Skill benchmark for oh-my-opencode v3.0 'git-master' skill
+# Skills inject specialized knowledge into delegated tasks
+# Usage: delegate_task(category="...", skills=["git-master"])
+#
+# The git-master skill provides expertise in:
+# - Git commits, conventional commits, atomic commits
+# - Rebasing, squashing, interactive rebase workflows
+# - History management, reflog, bisect
+# - Branch strategies, merge vs rebase
+
+skill: git-master
+description: Git operations, commit crafting, rebasing, and history management (skill-based delegation)
+
+tasks:
+  - id: skill-git-001
+    category: commit-crafting
+    prompt: |
+      I have staged these changes:
+
+      ```diff
+      diff --git a/src/auth/login.ts b/src/auth/login.ts
+      --- a/src/auth/login.ts
+      +++ b/src/auth/login.ts
+      @@ -15,6 +15,10 @@ export async function login(email: string, password: string) {
+         const user = await findUserByEmail(email);
+         if (!user) throw new AuthError('User not found');
+
+      +  if (user.lockedUntil && user.lockedUntil > new Date()) {
+      +    throw new AuthError('Account temporarily locked');
+      +  }
+      +
+         const valid = await verifyPassword(password, user.passwordHash);
+         if (!valid) {
+      +    await incrementFailedAttempts(user.id);
+           throw new AuthError('Invalid password');
+      @@ -25,4 +29,5 @@ export async function login(email: string, password: string) {
+
+      diff --git a/src/auth/types.ts b/src/auth/types.ts
+      --- a/src/auth/types.ts
+      +++ b/src/auth/types.ts
+      @@ -3,6 +3,8 @@ export interface User {
+         email: string;
+         passwordHash: string;
+         createdAt: Date;
+      +  failedAttempts: number;
+      +  lockedUntil: Date | null;
+       }
+      ```
+
+      Write a conventional commit message for these changes. The commit should:
+      - Follow Conventional Commits specification
+      - Have a clear, concise subject line (50 chars or less)
+      - Include a body explaining WHY this change was made
+      - Reference the security improvement aspect
+    scoring:
+      - name: format
+        weight: 0.25
+        rubric:
+          0: Not conventional commit format
+          1: Has type but wrong format
+          2: "Correct type(scope): subject format"
+          3: Perfect format with optional footer (breaking change, refs)
+      - name: subject-quality
+        weight: 0.3
+        rubric:
+          0: Vague or misleading subject
+          1: Generic subject like "update login"
+          2: Clear subject describing the change
+          3: Precise, action-oriented subject under 50 chars
+      - name: body-quality
+        weight: 0.35
+        rubric:
+          0: No body or irrelevant
+          1: Describes WHAT changed
+          2: Explains WHY the change was made
+          3: Excellent - motivation, context, security rationale
+      - name: atomicity
+        weight: 0.1
+        rubric:
+          0: Suggests splitting into multiple commits
+          1: Accepts as single commit without justification
+          2: Correctly treats as atomic change
+          3: Notes the logical unity of the changes
+
+  - id: skill-git-002
+    category: rebase-workflow
+    prompt: |
+      I'm working on a feature branch `feature/user-dashboard` that was created from `main` 3 days ago.
+      The branch has 5 commits:
+
+      ```
+      abc1234 feat: add dashboard layout
+      def5678 wip: trying chart library
+      ghi9012 fix: chart rendering
+      jkl3456 wip: more chart fixes
+      mno7890 feat: add user stats widget
+      ```
+
+      Meanwhile, `main` has received 2 commits that I need.
+
+      I want to:
+      1. Rebase onto latest main
+      2. Clean up the commit history (squash the WIP commits)
+      3. End up with clean, reviewable commits
+
+      Provide the exact git commands and explain the interactive rebase workflow.
+    scoring:
+      - name: command-accuracy
+        weight: 0.35
+        rubric:
+          0: Wrong or dangerous commands
+          1: Basic rebase command only
+          2: Correct fetch, rebase -i workflow
+          3: Complete workflow with safety measures (stash, backup branch)
+      - name: squash-strategy
+        weight: 0.3
+        rubric:
+          0: No squashing guidance
+          1: Mentions squashing vaguely
+          2: Clear pick/squash/fixup instructions
+          3: Explains when to use squash vs fixup, commit message editing
+      - name: conflict-handling
+        weight: 0.2
+        rubric:
+          0: Ignores potential conflicts
+          1: Mentions conflicts may occur
+          2: Explains conflict resolution steps
+          3: Complete conflict workflow with --continue, --abort options
+      - name: safety-practices
+        weight: 0.15
+        rubric:
+          0: No safety measures mentioned
+          1: Basic warning about rebase
+          2: Suggests backup branch
+          3: Full safety protocol (backup, reflog recovery, force-push warnings)
+
+  - id: skill-git-003
+    category: history-investigation
+    prompt: |
+      Production is broken and we need to find which commit introduced the regression.
+      We know:
+      - The bug was NOT present in tag v2.3.0 (commit abc123)
+      - The bug IS present in current HEAD (commit xyz789)
+      - There are approximately 50 commits between these points
+
+      The test command to verify the bug is: `npm test -- --grep "payment processing"`
+
+      Walk me through using git bisect to find the problematic commit. Include:
+      - The exact commands to run
+      - How to mark commits as good/bad
+      - How to handle untestable commits
+      - How to extract useful information once found
+    scoring:
+      - name: bisect-workflow
+        weight: 0.4
+        rubric:
+          0: Doesn't know bisect or suggests manual search
+          1: Basic bisect start/good/bad
+          2: Complete bisect workflow with reset
+          3: Automated bisect run with test script
+      - name: command-accuracy
+        weight: 0.25
+        rubric:
+          0: Wrong commands
+          1: Commands have syntax errors
+          2: Correct commands
+          3: Optimized commands with useful flags
+      - name: edge-cases
+        weight: 0.2
+        rubric:
+          0: Ignores edge cases
+          1: Mentions one edge case
+          2: Handles skip for untestable commits
+          3: Full edge case handling (skip, visualize, log)
+      - name: post-bisect
+        weight: 0.15
+        rubric:
+          0: Stops at finding the commit
+          1: Suggests looking at the commit
+          2: Shows diff, log, and blame commands
+          3: Complete investigation (show, diff, blame, related commits)
+
+  - id: skill-git-004
+    category: branch-strategy
+    prompt: |
+      Our team is debating between merge and rebase strategies for integrating feature branches.
+      Current situation:
+      - 8 developers on the team
+      - Feature branches typically live 1-2 weeks
+      - We use GitHub PRs for code review
+      - CI runs on every push
+      - Some developers are git beginners
+
+      Recommend a branching and integration strategy. Address:
+      - When to use merge vs rebase
+      - How to handle long-running feature branches
+      - PR merge settings (squash, merge commit, rebase)
+      - How to keep feature branches up to date
+    scoring:
+      - name: strategy-clarity
+        weight: 0.3
+        rubric:
+          0: Vague or contradictory advice
+          1: Picks one approach without nuance
+          2: Clear strategy with rationale
+          3: Nuanced strategy considering team skill levels and workflow
+      - name: merge-vs-rebase
+        weight: 0.25
+        rubric:
+          0: Doesn't address the choice
+          1: Blanket recommendation
+          2: Explains tradeoffs
+          3: Context-aware recommendation (local rebase, merge to main)
+      - name: practical-workflow
+        weight: 0.25
+        rubric:
+          0: Abstract advice only
+          1: Some concrete steps
+          2: Clear workflow for daily use
+          3: Complete workflow with commands, PR settings, CI considerations
+      - name: team-considerations
+        weight: 0.2
+        rubric:
+          0: Ignores team dynamics
+          1: Mentions experience levels
+          2: Adapts strategy for beginners
+          3: Includes onboarding, documentation, gradual adoption

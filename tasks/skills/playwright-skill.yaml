@@ -1,0 +1,193 @@
+# Skill benchmark for oh-my-opencode v3.0 'playwright' skill
+# Skills inject specialized knowledge into delegated tasks
+# Usage: delegate_task(category="...", skills=["playwright"])
+#
+# The playwright skill provides expertise in:
+# - Browser automation with Playwright
+# - E2E testing patterns and best practices
+# - Page object models, fixtures, assertions
+# - Cross-browser testing, mobile emulation
+# - Network interception, authentication flows
+
+skill: playwright
+description: Browser automation, E2E testing, and Playwright-specific patterns (skill-based delegation)
+
+tasks:
+  - id: skill-pw-001
+    category: e2e-test
+    prompt: |
+      Write a Playwright test for a login flow with these requirements:
+      - Navigate to /login
+      - Fill in email and password fields
+      - Click the submit button
+      - Verify redirect to /dashboard
+      - Verify user name appears in the header
+
+      The test should:
+      - Use proper locator strategies (prefer role-based)
+      - Include appropriate assertions
+      - Handle potential loading states
+      - Be resilient to timing issues
+
+      Use TypeScript and Playwright's test runner.
+    scoring:
+      - name: locator-quality
+        weight: 0.3
+        rubric:
+          0: Uses brittle selectors (xpath, CSS ids)
+          1: Uses data-testid throughout
+          2: Mix of role-based and data-testid
+          3: Prefers getByRole, getByLabel, getByText with data-testid fallback
+      - name: assertions
+        weight: 0.25
+        rubric:
+          0: No assertions or wrong assertions
+          1: Basic toBe assertions
+          2: Uses Playwright expect with auto-waiting
+          3: Comprehensive assertions (URL, visibility, text content)
+      - name: test-structure
+        weight: 0.25
+        rubric:
+          0: Unstructured test code
+          1: Basic test block
+          2: Proper test.describe, beforeEach structure
+          3: Clean AAA pattern, meaningful test name, isolated setup
+      - name: resilience
+        weight: 0.2
+        rubric:
+          0: No waiting, will be flaky
+          1: Uses hardcoded delays
+          2: Uses waitFor or auto-waiting assertions
+          3: Proper loading state handling, no arbitrary waits
+
+  - id: skill-pw-002
+    category: page-object
+    prompt: |
+      Create a Page Object Model for an e-commerce checkout flow with these pages:
+      - Cart page (items list, quantities, remove button, proceed to checkout)
+      - Shipping page (address form, delivery options)
+      - Payment page (card details, billing address toggle)
+      - Confirmation page (order number, summary)
+
+      Include:
+      - TypeScript class for each page
+      - Navigation methods that return the next page
+      - Reusable components (e.g., AddressForm)
+      - Fixture setup for test isolation
+    scoring:
+      - name: pom-structure
+        weight: 0.35
+        rubric:
+          0: Not a proper page object model
+          1: Basic classes with locators
+          2: Clean separation of pages with methods
+          3: Excellent - composition, shared components, type-safe navigation
+      - name: locator-management
+        weight: 0.25
+        rubric:
+          0: Locators scattered in methods
+          1: Locators as class properties
+          2: Private locators, public action methods
+          3: Lazy locators, component encapsulation
+      - name: navigation-flow
+        weight: 0.2
+        rubric:
+          0: No navigation handling
+          1: Methods return void
+          2: Methods return next page object
+          3: Type-safe navigation with URL verification
+      - name: fixture-integration
+        weight: 0.2
+        rubric:
+          0: No fixture usage
+          1: Basic page fixture
+          2: Custom fixtures for pages
+          3: Fixture composition with test isolation and data setup
+
+  - id: skill-pw-003
+    category: network-mocking
+    prompt: |
+      Write Playwright tests for a dashboard that fetches data from multiple APIs:
+      - GET /api/users - returns user list
+      - GET /api/metrics - returns analytics data
+      - POST /api/users/:id/action - performs user action
+
+      Test scenarios:
+      1. Mock successful API responses and verify data renders
+      2. Mock a 500 error on /api/metrics and verify error state
+      3. Intercept the POST request, verify payload, and mock response
+
+      Include proper request/response mocking with route.fulfill().
+    scoring:
+      - name: route-handling
+        weight: 0.35
+        rubric:
+          0: Doesn't use route/fulfill
+          1: Basic route mocking
+          2: Multiple routes with different responses
+          3: Comprehensive routing with conditional logic, timing
+      - name: request-verification
+        weight: 0.25
+        rubric:
+          0: No request verification
+          1: Checks URL only
+          2: Verifies method and URL
+          3: Full verification (headers, body, authentication)
+      - name: error-scenarios
+        weight: 0.2
+        rubric:
+          0: Only happy path
+          1: One error scenario
+          2: Multiple error types tested
+          3: Comprehensive (500, 404, timeout, network error)
+      - name: test-isolation
+        weight: 0.2
+        rubric:
+          0: Routes bleed between tests
+          1: Routes in each test
+          2: Routes in beforeEach
+          3: Proper isolation with context or fixtures
+
+  - id: skill-pw-004
+    category: visual-testing
+    prompt: |
+      Set up visual regression testing with Playwright for a component library.
+      Components to test:
+      - Button (primary, secondary, disabled, loading states)
+      - Modal (open state with different content sizes)
+      - Form inputs (empty, filled, error, focused states)
+
+      Requirements:
+      - Screenshot comparison for each state
+      - Handle dynamic content (dates, animations)
+      - Cross-browser snapshots (chromium, firefox, webkit)
+      - CI integration considerations
+    scoring:
+      - name: screenshot-strategy
+        weight: 0.3
+        rubric:
+          0: Basic toHaveScreenshot only
+          1: Screenshots for different states
+          2: Proper masking for dynamic content
+          3: Comprehensive strategy with animation handling, viewport control
+      - name: cross-browser
+        weight: 0.25
+        rubric:
+          0: Single browser only
+          1: Multiple browsers mentioned
+          2: Project configuration for browsers
+          3: Browser-specific snapshots with naming conventions
+      - name: ci-integration
+        weight: 0.25
+        rubric:
+          0: No CI consideration
+          1: Mentions CI differences
+          2: Linux vs local snapshot handling
+          3: Complete CI setup (update snapshots, review workflow)
+      - name: maintainability
+        weight: 0.2
+        rubric:
+          0: Hard to maintain tests
+          1: Basic organization
+          2: Reusable helpers for state setup
+          3: Component-driven tests with clear naming and folders
