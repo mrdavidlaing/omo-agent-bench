@@ -184,6 +184,48 @@ Run Options:
   --verbose, -v         Show prompts, outputs, and detailed judge scores
 ```
 
+## Token Efficiency Tracking
+
+The benchmark suite automatically tracks token usage and cost for each model run:
+
+### Captured Metrics
+
+- **Token Counts**: Input, output, and reasoning tokens per task
+- **Cost**: Actual USD cost from opencode CLI
+- **Cost Efficiency**: Quality score per dollar (higher = better value)
+
+### Output Format
+
+Benchmark results include three new sections:
+
+1. **Total Tokens (k)**: Shows token consumption per agent role
+2. **Total Cost ($)**: Cumulative cost per agent role
+3. **Cost Efficiency**: Quality per dollar ranking
+
+Example output:
+```
+💰 Token & Cost Efficiency:
+
+Total Tokens (k):
+Model                       oracle    librarian explore    Total
+opencode/big-pickle         150k      120k      80k        350k
+
+Total Cost ($):
+Model                       oracle    librarian explore    Total
+opencode/big-pickle         $0.150    $0.120    $0.080     $0.350
+
+Cost Efficiency (quality per $):
+Model                       oracle    librarian explore    Overall
+opencode/big-pickle         5.3       6.2       9.5        7.0
+```
+
+### JSON Output
+
+Saved results (`results/benchmark-YYYY-MM-DD.json`) include per-task metrics:
+- `tokens`: `{input, output, reasoning, cache: {read, write}}`
+- `cost`: Dollar amount
+- `costEfficiency`: Quality score / cost
+
 ## Version Compatibility
 
 | Benchmark Suite | oh-my-opencode Version | Notes |

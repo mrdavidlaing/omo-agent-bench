@@ -100,6 +100,39 @@ Where:
 - speedPenalty = (240000 - 60000) / (300000 - 60000) = 0.75
 - effectiveScore = 0.90 × (1 - 0.75 × 0.15) = 0.90 × 0.8875 = **79.9%**
 
+### Token Efficiency Tracking
+
+The benchmark automatically captures token usage and cost data from the opencode CLI:
+
+```
+costEfficiency = qualityScore / cost
+```
+
+Where:
+- `qualityScore` = weighted average of rubric scores (0-1)
+- `cost` = actual USD cost from opencode CLI
+
+**Key characteristics:**
+- Cost efficiency is a **derived metric**, not a penalty factor
+- effectiveScore formula remains unchanged (only quality + speed)
+- Higher cost efficiency = better value (more quality per dollar)
+- Helps compare models with similar quality but different pricing
+
+**Token data captured:**
+- `input`: Input tokens consumed
+- `output`: Output tokens generated
+- `reasoning`: Reasoning tokens (for o1-style models)
+- `cache.read`: Prompt cache hits
+- `cache.write`: Prompt cache writes
+
+**Example**: A model with 85% quality at $0.10 cost:
+- costEfficiency = 0.85 / 0.10 = **8.5** (quality per dollar)
+
+This separates "how good is the output" from "how cost-effective is it", enabling:
+- Budget-conscious model selection
+- Cost/quality tradeoff analysis
+- ROI optimization for production deployments
+
 ## Task Definitions by Agent
 
 ### Oracle Tasks (Debugging & Architecture)
