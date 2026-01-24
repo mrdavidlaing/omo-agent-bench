@@ -89,6 +89,7 @@ async function runBenchmark(
         
         if (verbose) {
           console.log(`\n  ┌─ TASK: ${task.id} ${'─'.repeat(30)}`);
+          console.log(`  │ MODEL: ${model}`);
           console.log(`  │ PROMPT:`);
           task.prompt.split('\n').slice(0, 10).forEach(line => {
             console.log(`  │   ${truncate(line, 80)}`);
@@ -290,6 +291,7 @@ async function runCategoryBenchmark(
 
         if (verbose) {
           console.log(`\n  ┌─ TASK: ${task.id} ${'─'.repeat(30)}`);
+          console.log(`  │ MODEL: ${model}`);
           console.log(`  │ PROMPT:`);
           task.prompt.split('\n').slice(0, 10).forEach(line => {
             console.log(`  │   ${truncate(line, 80)}`);
