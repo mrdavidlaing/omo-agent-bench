@@ -77,6 +77,85 @@ export function printResults(results: BenchmarkResult): void {
   }
 
   console.log('\n' + '='.repeat(80));
+  console.log('💰 Token & Cost Efficiency:');
+  console.log('='.repeat(80) + '\n');
+
+  const costHeader = ['Model', ...agentNames.map(a => AGENT_ABBREV[a] ?? a.substring(0, 8)), 'Total'];
+  const costHeaderLine = costHeader.map((h, i) => h.padEnd(i === 0 ? 28 : 10)).join('');
+  console.log('Total Tokens (k):');
+  console.log(costHeaderLine);
+  console.log('-'.repeat(costHeaderLine.length));
+
+  for (const [model, modelResult] of Object.entries(results.results)) {
+    const tokenCounts = modelResult.agents.map(a => {
+      const totalTokens = a.tasks.reduce((sum, t) => {
+        if (!t.tokens) return sum;
+        return sum + t.tokens.input + t.tokens.output + t.tokens.reasoning;
+      }, 0);
+      return totalTokens > 0 ? (totalTokens / 1000).toFixed(0) + 'k' : 'N/A';
+    });
+    const overallTokens = modelResult.agents.reduce((sum, a) => {
+      return sum + a.tasks.reduce((s, t) => {
+        if (!t.tokens) return s;
+        return s + t.tokens.input + t.tokens.output + t.tokens.reasoning;
+      }, 0);
+    }, 0);
+    const overallTokensStr = overallTokens > 0 ? (overallTokens / 1000).toFixed(0) + 'k' : 'N/A';
+    
+    const row = [
+      model.padEnd(28),
+      ...tokenCounts.map(s => s.padEnd(10)),
+      overallTokensStr,
+    ].join('');
+    console.log(row);
+  }
+
+  console.log('\nTotal Cost ($):');
+  console.log(costHeaderLine);
+  console.log('-'.repeat(costHeaderLine.length));
+
+  for (const [model, modelResult] of Object.entries(results.results)) {
+    const costs = modelResult.agents.map(a => {
+      const totalCost = a.tasks.reduce((sum, t) => sum + (t.cost ?? 0), 0);
+      return totalCost > 0 ? '$' + totalCost.toFixed(3) : 'N/A';
+    });
+    const overallCost = modelResult.agents.reduce((sum, a) => {
+      return sum + a.tasks.reduce((s, t) => s + (t.cost ?? 0), 0);
+    }, 0);
+    const overallCostStr = overallCost > 0 ? '$' + overallCost.toFixed(3) : 'N/A';
+    
+    const row = [
+      model.padEnd(28),
+      ...costs.map(s => s.padEnd(10)),
+      overallCostStr,
+    ].join('');
+    console.log(row);
+  }
+
+  console.log('\nCost Efficiency (quality per $):');
+  console.log(costHeaderLine);
+  console.log('-'.repeat(costHeaderLine.length));
+
+  for (const [model, modelResult] of Object.entries(results.results)) {
+    const efficiencies = modelResult.agents.map(a => {
+      const totalCost = a.tasks.reduce((sum, t) => sum + (t.cost ?? 0), 0);
+      const avgCostEff = totalCost > 0 ? a.averageScore / totalCost : 0;
+      return avgCostEff > 0 ? avgCostEff.toFixed(1) : 'N/A';
+    });
+    const overallCost = modelResult.agents.reduce((sum, a) => {
+      return sum + a.tasks.reduce((s, t) => s + (t.cost ?? 0), 0);
+    }, 0);
+    const overallEff = overallCost > 0 ? (modelResult.overallScore / overallCost).toFixed(1) : 'N/A';
+    
+    const row = [
+      model.padEnd(28),
+      ...efficiencies.map(s => s.padEnd(10)),
+      overallEff,
+    ].join('');
+    console.log(row);
+  }
+
+  console.log('\n' + '='.repeat(80));
   console.log('🏆 RECOMMENDATIONS (Best effective score per agent role):');
   console.log('='.repeat(80) + '\n');
 
