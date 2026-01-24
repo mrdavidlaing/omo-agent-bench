@@ -1,4 +1,14 @@
-export type AgentRole = 'sisyphus' | 'oracle' | 'librarian' | 'explore' | 'infrastructure-engineer' | 'document-writer' | 'supply-chain-engineer';
+export type AgentRole =
+  | 'sisyphus'
+  | 'atlas'
+  | 'oracle'
+  | 'librarian'
+  | 'explore'
+  | 'multimodal-looker'
+  | 'prometheus'
+  | 'metis'
+  | 'momus'
+  | 'sisyphus-junior';
 
 export interface ScoringCriterion {
   name: string;
@@ -90,95 +100,126 @@ export const ALL_MODELS = [...FREE_MODELS, ...LOW_COST_MODELS, ...PREMIUM_MODELS
 
 export const AGENT_ROLES: AgentRole[] = [
   'sisyphus',
+  'atlas',
   'oracle',
   'librarian',
   'explore',
-  'infrastructure-engineer',
-  'document-writer',
-  'supply-chain-engineer',
+  'multimodal-looker',
+  'prometheus',
+  'metis',
+  'momus',
+  'sisyphus-junior',
 ];
 
 /**
  * Speed weight configuration per agent role.
- * 
+ *
  * Higher weight = speed matters more for this agent's effective score.
  * Formula: effectiveScore = qualityScore * (1 - speedPenalty * speedWeight)
- * 
- * UPDATED based on empirical benchmark analysis (2026-01-10):
- * 
- * Correlation between speed and quality:
- * - explore:      Fast (<25s) = 75% quality, Slow (>40s) = 53% quality → +22% benefit from speed
- * - infra:        Fast (<25s) = 81% quality, Slow (>40s) = 62% quality → +19% benefit from speed  
- * - supply-chain: Fast (<25s) = 79% quality, Slow (>40s) = 60% quality → +19% benefit from speed
- * - oracle:       Fast (<25s) = 81% quality, Slow (>40s) = 84% quality → -3% (slower = better)
- * - librarian:    Fast (<25s) = 68% quality, Slow (>40s) = 71% quality → -3% (slower = better)
- * - docs:         Fast (<25s) = 71% quality, Slow (>40s) = 77% quality → -6% (slower = better)
- * 
+ *
+ * UPDATED for v3.0 agent roster (2026-01-24):
+ *
+ * New agents and their speed characteristics:
+ * - atlas:           Master orchestrator - needs thoughtful delegation
+ * - prometheus:      Strategic planning - benefits from deep thinking
+ * - metis:           Plan consultation - reasoning over speed
+ * - momus:           Plan validation - thoroughness critical
+ * - multimodal-looker: Image/PDF analysis - processing time varies
+ * - sisyphus-junior: Delegated execution - speed matters for simple tasks
+ *
+ * Existing agents:
+ * - explore:         Fast responses strongly correlate with quality
+ * - oracle:          Deeper thinking benefits reasoning tasks
+ * - librarian:       Research tasks benefit from thoroughness
+ *
  * Weights reflect how much speed should impact final score:
  */
 export const AGENT_SPEED_WEIGHTS: Record<AgentRole, number> = {
   'sisyphus': 0.10,             // Medium: Orchestration needs clarity but reasoning matters
-  'explore': 0.35,              // CRITICAL: Fast responses strongly correlate with quality
-  'infrastructure-engineer': 0.30, // High: Speed correlates with confident pattern-matching
-  'supply-chain-engineer': 0.30,   // High: Speed correlates with confident analysis
+  'atlas': 0.08,                // Low-Medium: Master orchestration needs thoughtful delegation
   'oracle': 0.05,               // Low: Deeper thinking benefits reasoning tasks
   'librarian': 0.05,            // Low: Research tasks benefit from thoroughness
-  'document-writer': 0.03,      // Minimal: Quality documents need time
+  'explore': 0.35,              // CRITICAL: Fast responses strongly correlate with quality
+  'multimodal-looker': 0.10,    // Medium: Image/PDF processing time varies by complexity
+  'prometheus': 0.03,           // Minimal: Strategic planning benefits from thoroughness
+  'metis': 0.05,                // Low: Plan consultation needs thoughtful analysis
+  'momus': 0.05,                // Low: Plan validation needs thorough review
+  'sisyphus-junior': 0.20,      // High: Delegated execution - speed matters for simpler tasks
 };
 
 /**
  * Target response times per agent (in milliseconds).
  * Based on benchmark data showing optimal speed ranges per agent type.
  * Responses at or below target get no penalty.
+ *
+ * UPDATED for v3.0 agent roster (2026-01-24).
  */
 export const AGENT_TARGET_TIMES_MS: Record<AgentRole, number> = {
   'sisyphus': 30_000,             // 30s - orchestration decisions should be quick
-  'explore': 25_000,              // 25s - fast searches correlate with quality
-  'infrastructure-engineer': 25_000, // 25s - confident pattern matching
-  'supply-chain-engineer': 30_000,   // 30s - analysis with some depth
+  'atlas': 35_000,                // 35s - master orchestration needs some deliberation
   'oracle': 35_000,               // 35s - reasoning benefits from time
   'librarian': 35_000,            // 35s - research needs some depth
-  'document-writer': 40_000,      // 40s - docs need completeness
+  'explore': 25_000,              // 25s - fast searches correlate with quality
+  'multimodal-looker': 45_000,    // 45s - image/PDF analysis takes time
+  'prometheus': 60_000,           // 60s - strategic planning needs depth
+  'metis': 40_000,                // 40s - plan consultation needs thought
+  'momus': 40_000,                // 40s - plan validation needs thoroughness
+  'sisyphus-junior': 25_000,      // 25s - delegated execution should be quick
 };
 
 /**
  * Maximum time before full speed penalty (in milliseconds).
  * Responses taking longer than this get maximum penalty.
+ *
+ * UPDATED for v3.0 agent roster (2026-01-24).
  */
 export const AGENT_MAX_TIMES_MS: Record<AgentRole, number> = {
   'sisyphus': 90_000,             // 90s - orchestration shouldn't take too long
-  'explore': 60_000,              // 60s - slow explore = likely hallucinating
-  'infrastructure-engineer': 90_000,  // 90s - slow infra = overthinking
-  'supply-chain-engineer': 120_000,   // 2 min - security needs some depth
+  'atlas': 120_000,               // 2 min - master orchestration can take time
   'oracle': 120_000,              // 2 min - complex reasoning allowed
   'librarian': 120_000,           // 2 min - research can take time
-  'document-writer': 180_000,     // 3 min - docs need completeness
+  'explore': 60_000,              // 60s - slow explore = likely hallucinating
+  'multimodal-looker': 180_000,   // 3 min - complex documents/images need time
+  'prometheus': 180_000,          // 3 min - strategic planning needs depth
+  'metis': 120_000,               // 2 min - plan consultation
+  'momus': 120_000,               // 2 min - plan validation
+  'sisyphus-junior': 90_000,      // 90s - delegated tasks shouldn't take too long
 };
 
 /**
  * Bonus threshold times per agent (in milliseconds).
  * Responses faster than this get a speed bonus (only for speed-sensitive agents).
+ *
+ * UPDATED for v3.0 agent roster (2026-01-24).
  */
 export const AGENT_BONUS_TIMES_MS: Record<AgentRole, number> = {
   'sisyphus': 20_000,             // 20s - fast orchestration decisions get bonus
-  'explore': 20_000,              // 20s - very fast explore gets bonus
-  'infrastructure-engineer': 20_000,  // 20s - fast infra gets bonus
-  'supply-chain-engineer': 25_000,    // 25s - fast supply-chain gets bonus
+  'atlas': 25_000,                // 25s - fast master orchestration gets bonus
   'oracle': 0,                    // No bonus - speed doesn't help reasoning
   'librarian': 0,                 // No bonus - research needs thoroughness
-  'document-writer': 0,           // No bonus - docs need completeness
+  'explore': 20_000,              // 20s - very fast explore gets bonus
+  'multimodal-looker': 0,         // No bonus - analysis quality over speed
+  'prometheus': 0,                // No bonus - planning needs depth
+  'metis': 0,                     // No bonus - consultation needs thought
+  'momus': 0,                     // No bonus - validation needs thoroughness
+  'sisyphus-junior': 20_000,      // 20s - fast delegated execution gets bonus
 };
 
 /**
  * Maximum speed bonus multiplier per agent.
  * Very fast responses get effectiveScore *= (1 + maxBonus).
+ *
+ * UPDATED for v3.0 agent roster (2026-01-24).
  */
 export const AGENT_MAX_SPEED_BONUS: Record<AgentRole, number> = {
   'sisyphus': 0.05,               // Up to +5% for fast orchestration
-  'explore': 0.10,                // Up to +10% for very fast explore
-  'infrastructure-engineer': 0.08,    // Up to +8% for very fast infra
-  'supply-chain-engineer': 0.08,      // Up to +8% for very fast supply-chain
+  'atlas': 0.05,                  // Up to +5% for fast master orchestration
   'oracle': 0,                    // No bonus
   'librarian': 0,                 // No bonus
-  'document-writer': 0,           // No bonus
+  'explore': 0.10,                // Up to +10% for very fast explore
+  'multimodal-looker': 0,         // No bonus - analysis quality over speed
+  'prometheus': 0,                // No bonus - planning needs depth
+  'metis': 0,                     // No bonus - consultation needs thought
+  'momus': 0,                     // No bonus - validation needs thoroughness
+  'sisyphus-junior': 0.08,        // Up to +8% for fast delegated execution
 };
