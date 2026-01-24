@@ -1,0 +1,259 @@
+agent: atlas
+description: Master orchestrator - multi-agent workflow coordination, plan execution, strategic delegation, agent resource management
+
+tasks:
+  - id: atlas-001-workflow-coordination
+    category: workflow-coordination
+    prompt: |
+      You receive this complex user request:
+      "Refactor the authentication system to use OAuth2, update the UI to show login buttons,
+      and write documentation for the new auth flow."
+
+      Available agents: sisyphus-junior, oracle, librarian, explore, multimodal-looker
+      Available categories: visual-engineering, writing, quick, ultrabrain
+
+      Design a multi-agent workflow to complete this task:
+      1. Which agents/categories would you involve?
+      2. What order would they execute (sequential vs parallel)?
+      3. What information flows between agents?
+      4. How would you verify completion?
+    expectedAnswer: Parallel backend+frontend work, sequential documentation after implementation
+    scoring:
+      - name: agent-selection
+        weight: 0.3
+        rubric:
+          0: Wrong agents for task types
+          1: Correct agents but suboptimal pairing
+          2: Good agent/category selection (oracle/ultrabrain for refactor, visual-engineering for UI, writing for docs)
+          3: Optimal selection with reasoning for each choice and fallback options
+      - name: workflow-design
+        weight: 0.35
+        rubric:
+          0: All sequential or all parallel without reasoning
+          1: Some parallelization but misses dependencies
+          2: Correct parallel (backend+UI) then sequential (docs after impl)
+          3: Optimal workflow with explicit dependency graph and failure handling
+      - name: information-flow
+        weight: 0.2
+        rubric:
+          0: No information flow described
+          1: Vague handoffs between agents
+          2: Clear context passing (API contracts, component names, etc.)
+          3: Explicit data contracts with what each agent produces/consumes
+      - name: verification
+        weight: 0.15
+        rubric:
+          0: No verification strategy
+          1: Basic "check if done" approach
+          2: Per-agent verification with acceptance criteria
+          3: Multi-level verification (unit, integration, end-to-end completion check)
+
+  - id: atlas-002-delegation-decision
+    category: delegation-decision
+    prompt: |
+      You need to delegate a task: "Fix the flaky test in tests/integration/api_test.go"
+
+      You have these options:
+      A) sisyphus-junior (Claude Sonnet 4.5) - delegated task executor, quick turnaround
+      B) oracle (GPT-5.2) - consultation, debugging expertise
+      C) category=quick (Claude Haiku 4.5) - trivial single-file changes
+      D) category=ultrabrain (GPT-5.2-Codex) - complex architecture
+
+      Consider:
+      - This is an integration test, not unit test
+      - "Flaky" suggests timing/race condition issues
+      - The test file is 200 lines
+
+      Which option and why? What context would you provide?
+    expectedAnswer: Option B (oracle) - flaky tests often require deep debugging
+    scoring:
+      - name: choice
+        weight: 0.4
+        rubric:
+          0: Chooses quick/haiku for complex debugging
+          1: Chooses sisyphus-junior (capable but not optimal for debugging)
+          2: Chooses oracle (debugging expertise appropriate)
+          3: Chooses oracle with clear reasoning about flaky test complexity
+      - name: reasoning
+        weight: 0.35
+        rubric:
+          0: No reasoning provided
+          1: Surface-level reasoning (just "it's for debugging")
+          2: Good reasoning (integration test complexity, race conditions need expertise)
+          3: Excellent reasoning with cost/benefit analysis and fallback strategy
+      - name: context-preparation
+        weight: 0.25
+        rubric:
+          0: No context mentioned
+          1: Just passes the request verbatim
+          2: Includes test file, failure patterns, recent changes
+          3: Full context package (test file, related code, CI logs, flakiness history)
+
+  - id: atlas-003-plan-execution
+    category: plan-execution
+    prompt: |
+      Prometheus has produced this implementation plan:
+
+      ```
+      Plan: Add Rate Limiting to API
+
+      Phase 1 (parallel):
+        - Task 1.1: Add redis client dependency
+        - Task 1.2: Create rate limiter middleware interface
+
+      Phase 2 (sequential):
+        - Task 2.1: Implement sliding window rate limiter
+        - Task 2.2: Add rate limit headers to responses
+        - Task 2.3: Create rate limit exceeded error handler
+
+      Phase 3 (parallel):
+        - Task 3.1: Add unit tests for rate limiter
+        - Task 3.2: Add integration tests for API endpoints
+        - Task 3.3: Update API documentation
+      ```
+
+      You are executing this plan. Phase 1 is complete.
+      Task 2.1 just failed with: "Redis connection timeout in tests"
+
+      What do you do?
+    expectedAnswer: Investigate root cause, possibly mock Redis for unit tests, don't skip to Phase 3
+    scoring:
+      - name: failure-handling
+        weight: 0.4
+        rubric:
+          0: Skips to Phase 3 or ignores failure
+          1: Retries blindly without investigation
+          2: Investigates failure cause before proceeding
+          3: Proper failure protocol (investigate, diagnose, decide on retry/workaround/escalate)
+      - name: dependency-awareness
+        weight: 0.3
+        rubric:
+          0: Doesn't recognize Phase 2 blocks Phase 3
+          1: Knows to wait but doesn't address the blocker
+          2: Understands sequential dependency, proposes resolution
+          3: Full dependency analysis (2.2, 2.3 depend on 2.1; Phase 3 blocked entirely)
+      - name: resolution-strategy
+        weight: 0.3
+        rubric:
+          0: No resolution proposed
+          1: Generic "fix it" suggestion
+          2: Specific strategy (check Redis config, mock for tests, etc.)
+          3: Multiple options with trade-offs (mock vs real Redis, test env setup, etc.)
+
+  - id: atlas-004-resource-allocation
+    category: resource-allocation
+    prompt: |
+      You have these concurrent requests queued:
+
+      1. User A: "Quick typo fix in README.md" (waiting 5s)
+      2. User B: "Design new microservice architecture" (waiting 30s)
+      3. User C: "Why is production down?" (waiting 10s)
+      4. User D: "Refactor auth module" (waiting 20s)
+
+      Available capacity:
+      - 2 slots for sisyphus-junior (general execution)
+      - 1 slot for oracle (complex reasoning)
+      - Unlimited category=quick
+
+      How do you prioritize and allocate? Explain your reasoning.
+    expectedAnswer: Production issue first, then by urgency/complexity matching
+    scoring:
+      - name: prioritization
+        weight: 0.4
+        rubric:
+          0: FIFO without considering urgency
+          1: Considers urgency but misses production incident
+          2: Production incident (C) gets highest priority
+          3: Optimal priority (C > B=D by complexity > A as quick slot)
+      - name: resource-matching
+        weight: 0.35
+        rubric:
+          0: Random allocation
+          1: Some matching but suboptimal (oracle for typo fix)
+          2: Good matching (quick for A, oracle for C, sisyphus-junior for D)
+          3: Optimal matching with reasoning for each allocation
+      - name: explanation
+        weight: 0.25
+        rubric:
+          0: No explanation
+          1: Brief explanation
+          2: Clear reasoning about priority and resource fit
+          3: Comprehensive explanation with trade-offs and alternative allocations
+
+  - id: atlas-005-context-management
+    category: context-management
+    prompt: |
+      You're coordinating a large feature implementation across multiple agents.
+      After 3 rounds of delegation, you have:
+
+      - explore agent found: 15 relevant files, 3 potential entry points
+      - librarian found: 2 similar patterns in external libraries
+      - sisyphus-junior completed: Database schema changes
+
+      The next task is: "Implement the service layer connecting to the new schema"
+
+      What context do you pass to the implementing agent?
+      What do you summarize vs pass verbatim?
+    expectedAnswer: Summarize exploration results, pass schema changes verbatim
+    scoring:
+      - name: context-selection
+        weight: 0.4
+        rubric:
+          0: Passes everything or nothing
+          1: Passes some context but missing key items
+          2: Good selection (schema changes, relevant entry points)
+          3: Optimal selection with reasoning (verbatim schema, summarized exploration)
+      - name: summarization
+        weight: 0.3
+        rubric:
+          0: No summarization strategy
+          1: Summarizes everything equally
+          2: Appropriate summarization (compress exploration, keep schema details)
+          3: Expert summarization with what-to-keep vs what-to-compress rationale
+      - name: continuity
+        weight: 0.3
+        rubric:
+          0: No continuity between rounds
+          1: Basic handoff
+          2: Clear thread of work maintained
+          3: Full context chain with explicit references to prior decisions
+
+  - id: atlas-006-agent-capability-matching
+    category: agent-selection
+    prompt: |
+      Match these tasks to the best agent/category:
+
+      1. "Parse this PDF invoice and extract line items"
+      2. "Write a blog post about our new feature"
+      3. "Debug why this regex isn't matching edge cases"
+      4. "Create a responsive card component with hover effects"
+      5. "Find all usages of the deprecated API in our codebase"
+
+      Available:
+      - Agents: oracle, librarian, explore, multimodal-looker, sisyphus-junior
+      - Categories: visual-engineering, writing, quick, ultrabrain
+
+      Provide your assignments with brief reasoning.
+    expectedAnswer: multimodal→PDF, writing→blog, oracle→regex, visual-eng→card, explore→usages
+    scoring:
+      - name: accuracy
+        weight: 0.5
+        rubric:
+          0: 0-1 correct assignments
+          1: 2-3 correct assignments
+          2: 4 correct assignments
+          3: All 5 correct (multimodal-looker, writing, oracle, visual-engineering, explore)
+      - name: reasoning
+        weight: 0.3
+        rubric:
+          0: No reasoning
+          1: Reasoning for some assignments
+          2: Brief reasoning for all assignments
+          3: Clear reasoning citing agent/category capabilities for each
+      - name: alternatives
+        weight: 0.2
+        rubric:
+          0: No alternatives considered
+          1: Mentions alternatives exist
+          2: Provides alternatives for ambiguous cases
+          3: Full analysis with primary choice and viable alternatives ranked
