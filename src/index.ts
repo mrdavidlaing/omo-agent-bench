@@ -7,7 +7,7 @@ import { judgeOutput, calculateTaskScore, calculateEffectiveScore } from './judg
 import { printResults, saveResults, saveRecommendedConfig } from './reporter';
 import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, CATEGORIES, type AgentRole, type Category, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
 
-const DEFAULT_JUDGE = 'openai/gpt-5.2';
+const DEFAULT_JUDGE = 'anthropic/claude-opus-4-5';
 
 function truncate(str: string, maxLen: number): string {
   if (str.length <= maxLen) return str;
