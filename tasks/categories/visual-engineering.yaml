@@ -1,0 +1,289 @@
+# Category-based benchmark for oh-my-opencode v3.0 'visual-engineering' category
+# In v3.0, frontend/UI/UX tasks are delegated via: delegate_task(category="visual-engineering")
+# Model: Gemini 3 Pro
+#
+# NOTE: Runner integration requires kg8.4 (Update runner for category-based invocation)
+# The current loadAllTasks() only reads top-level tasks/ files with 'agent:' key.
+# This file uses the v3.0 'category:' top-level key format.
+
+category: visual-engineering
+description: Frontend development, UI/UX design, styling, and visual components (category-based delegation)
+
+tasks:
+  - id: ve-001
+    category: component-styling
+    prompt: |
+      Style a React card component for displaying user profiles. The component should:
+      - Display user avatar (circular), name, and bio
+      - Have a subtle shadow and rounded corners
+      - Include hover state with elevation change
+      - Support dark mode variant
+      - Use CSS-in-JS (styled-components or emotion)
+
+      Provide the styled component code with both light and dark theme support.
+    scoring:
+      - name: visual-quality
+        weight: 0.3
+        rubric:
+          0: No styling or broken CSS
+          1: Basic styling, lacks polish
+          2: Good visual design with shadows and spacing
+          3: Excellent - polished, modern design with attention to detail
+      - name: responsiveness
+        weight: 0.2
+        rubric:
+          0: Fixed dimensions, breaks on resize
+          1: Some responsive behavior
+          2: Fully responsive with appropriate breakpoints
+          3: Fluid design that works across all screen sizes
+      - name: theme-support
+        weight: 0.25
+        rubric:
+          0: No theme support
+          1: Hard-coded colors
+          2: Uses theme tokens for light mode
+          3: Complete dark/light mode with smooth transitions
+      - name: accessibility
+        weight: 0.25
+        rubric:
+          0: No accessibility considerations
+          1: Basic semantic HTML
+          2: Proper ARIA labels and focus states
+          3: Full a11y - keyboard nav, screen reader support, contrast ratios
+
+  - id: ve-002
+    category: layout-design
+    prompt: |
+      Create a responsive dashboard layout with:
+      - Fixed sidebar navigation (collapsible on mobile)
+      - Top header with search and user menu
+      - Main content area with a 3-column card grid
+      - Footer with links
+
+      Use CSS Grid and/or Flexbox. Provide the HTML structure and CSS.
+      Include breakpoints for mobile (< 768px), tablet (768-1024px), and desktop (> 1024px).
+    scoring:
+      - name: layout-structure
+        weight: 0.35
+        rubric:
+          0: Broken layout or invalid CSS
+          1: Basic layout, some sections missing
+          2: Complete layout with all sections
+          3: Excellent structure with semantic HTML5 elements
+      - name: responsive-behavior
+        weight: 0.35
+        rubric:
+          0: Desktop only, breaks on mobile
+          1: One breakpoint, awkward transitions
+          2: Multiple breakpoints, good mobile experience
+          3: Fluid responsive with smooth transitions and mobile-first approach
+      - name: code-quality
+        weight: 0.15
+        rubric:
+          0: Messy, unorganized CSS
+          1: Basic organization
+          2: Well-organized with logical grouping
+          3: BEM or similar methodology, CSS custom properties
+      - name: sidebar-behavior
+        weight: 0.15
+        rubric:
+          0: Sidebar doesn't collapse
+          1: Hides on mobile (no toggle)
+          2: Collapsible with toggle button
+          3: Animated collapse with hamburger menu and overlay
+
+  - id: ve-003
+    category: form-design
+    prompt: |
+      Design and implement a multi-step registration form with:
+      - Step 1: Personal info (name, email, password)
+      - Step 2: Preferences (notifications, theme)
+      - Step 3: Review and submit
+
+      Include:
+      - Progress indicator showing current step
+      - Form validation with inline error messages
+      - Animated transitions between steps
+      - Accessible form labels and error announcements
+
+      Use React with TypeScript. Style with Tailwind CSS or CSS modules.
+    scoring:
+      - name: ux-flow
+        weight: 0.3
+        rubric:
+          0: Confusing navigation between steps
+          1: Basic step progression
+          2: Clear progress indicator and back/next buttons
+          3: Excellent UX with progress bar, step validation, save progress
+      - name: validation-feedback
+        weight: 0.25
+        rubric:
+          0: No validation
+          1: Basic validation on submit only
+          2: Inline validation with error messages
+          3: Real-time validation with helpful hints and success states
+      - name: visual-polish
+        weight: 0.25
+        rubric:
+          0: Unstyled or broken
+          1: Basic styling
+          2: Clean, consistent design
+          3: Polished with micro-interactions and smooth animations
+      - name: accessibility
+        weight: 0.2
+        rubric:
+          0: Form is inaccessible
+          1: Basic labels present
+          2: Proper aria-labels, error associations
+          3: Full a11y - focus management, live regions, keyboard navigation
+
+  - id: ve-004
+    category: data-visualization
+    prompt: |
+      Create a dashboard metrics component that displays:
+      - A line chart showing weekly user signups (last 8 weeks)
+      - A donut chart showing user distribution by plan (free, pro, enterprise)
+      - Key metrics cards (total users, active users, churn rate)
+
+      Use a charting library (Chart.js, Recharts, or D3.js) with React.
+      Include:
+      - Tooltips on hover
+      - Responsive sizing
+      - Loading and empty states
+      - Color scheme that works in both light and dark modes
+    scoring:
+      - name: chart-implementation
+        weight: 0.35
+        rubric:
+          0: Charts don't render or are broken
+          1: Basic charts without interactivity
+          2: Functional charts with tooltips and legends
+          3: Polished charts with animations, responsive sizing, and accessibility
+      - name: visual-design
+        weight: 0.25
+        rubric:
+          0: Default/ugly chart styling
+          1: Basic customization
+          2: Cohesive color scheme and layout
+          3: Professional design with consistent theme and brand alignment
+      - name: state-handling
+        weight: 0.2
+        rubric:
+          0: No loading/error states
+          1: Basic loading indicator
+          2: Loading, error, and empty states
+          3: Skeleton loaders, graceful degradation, retry mechanisms
+      - name: responsiveness
+        weight: 0.2
+        rubric:
+          0: Fixed size, breaks on resize
+          1: Resizes but poorly
+          2: Responsive with appropriate breakpoints
+          3: Fluid resizing with layout adjustments for small screens
+
+  - id: ve-005
+    category: accessibility-audit
+    prompt: |
+      Review this navigation component and provide accessibility improvements:
+
+      ```jsx
+      function NavMenu({ items }) {
+        const [isOpen, setIsOpen] = useState(false);
+
+        return (
+          <div className="nav">
+            <div onClick={() => setIsOpen(!isOpen)} className="hamburger">
+              <span></span><span></span><span></span>
+            </div>
+            {isOpen && (
+              <div className="menu">
+                {items.map(item => (
+                  <div onClick={() => navigate(item.path)} className="menu-item">
+                    {item.label}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      }
+      ```
+
+      Identify accessibility issues and provide a corrected implementation with:
+      - Proper semantic HTML elements
+      - ARIA attributes where needed
+      - Keyboard navigation support
+      - Screen reader compatibility
+      - Focus management
+    scoring:
+      - name: issue-identification
+        weight: 0.3
+        rubric:
+          0: Missed most accessibility issues
+          1: Identified 1-2 issues
+          2: Identified most major issues (semantics, keyboard, ARIA)
+          3: Comprehensive audit including focus trapping, escape key, announcements
+      - name: semantic-html
+        weight: 0.25
+        rubric:
+          0: Still using divs with click handlers
+          1: Some semantic improvements
+          2: Proper nav, button, and link elements
+          3: Perfect semantic structure with appropriate roles
+      - name: keyboard-support
+        weight: 0.25
+        rubric:
+          0: No keyboard support
+          1: Basic tabbing works
+          2: Enter/Space activate, Escape closes
+          3: Full arrow key navigation, focus trapping, roving tabindex
+      - name: screen-reader
+        weight: 0.2
+        rubric:
+          0: Screen reader can't use the menu
+          1: Basic label improvements
+          2: aria-expanded, aria-haspopup, live regions
+          3: Fully announced state changes, menu structure exposed
+
+  - id: ve-006
+    category: animation-design
+    prompt: |
+      Create a notification toast system with:
+      - Support for success, error, warning, and info types
+      - Slide-in animation from the top-right
+      - Auto-dismiss after configurable duration
+      - Manual dismiss with X button
+      - Stacking multiple toasts with proper spacing
+      - Pause auto-dismiss on hover
+
+      Implement as a React component with a useToast hook.
+      Use CSS animations or Framer Motion for smooth transitions.
+    scoring:
+      - name: animation-quality
+        weight: 0.3
+        rubric:
+          0: No animations or janky movement
+          1: Basic fade in/out
+          2: Smooth slide animations
+          3: Polished animations with easing, stagger effects, exit animations
+      - name: functionality
+        weight: 0.3
+        rubric:
+          0: Toast doesn't appear or dismiss
+          1: Basic show/hide works
+          2: Auto-dismiss, manual dismiss, stacking
+          3: Full feature set including pause on hover, queue management
+      - name: api-design
+        weight: 0.2
+        rubric:
+          0: No reusable hook
+          1: Basic hook, limited options
+          2: Good hook API with type and duration options
+          3: Excellent DX - promise support, action buttons, custom rendering
+      - name: visual-design
+        weight: 0.2
+        rubric:
+          0: Unstyled or broken
+          1: Basic styling
+          2: Clear type differentiation with icons and colors
+          3: Polished design with icons, progress bar, consistent spacing
