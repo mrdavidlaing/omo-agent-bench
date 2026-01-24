@@ -64,6 +64,16 @@ export interface JudgeScore {
   reasoning: string;
 }
 
+export interface TokenMetrics {
+  input: number;
+  output: number;
+  reasoning: number;
+  cache: {
+    read: number;
+    write: number;
+  };
+}
+
 export interface TaskResult {
   taskId: string;
   modelOutput: string;
@@ -73,6 +83,10 @@ export interface TaskResult {
   speedPenalty: number;
   effectiveScore: number;
   durationMs: number;
+  tokens?: TokenMetrics;
+  cost?: number;
+  tokenEfficiency?: number;
+  costEfficiency?: number;
 }
 
 export interface AgentResult {

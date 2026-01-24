@@ -1,10 +1,12 @@
-import type { Task } from './types';
+import type { Task, TokenMetrics } from './types';
 
 export interface RunResult {
   output: string;
   durationMs: number;
   success: boolean;
   error?: string;
+  tokens?: TokenMetrics;
+  cost?: number;
 }
 
 export async function runModel(model: string, prompt: string, timeoutMs = 300000): Promise<RunResult> {
