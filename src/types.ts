@@ -10,6 +10,19 @@ export type AgentRole =
   | 'momus'
   | 'sisyphus-junior';
 
+/**
+ * Category types for oh-my-opencode v3.0 category-based delegation.
+ * Categories replace direct agent calls for task routing.
+ */
+export type Category =
+  | 'visual-engineering'  // Frontend, UI/UX, styling (Gemini 3 Pro)
+  | 'ultrabrain'          // Complex architecture (GPT-5.2-Codex xhigh)
+  | 'artistry'            // Creative/artistic tasks (Gemini 3 Pro max)
+  | 'quick'               // Trivial single-file changes (Claude Haiku 4.5)
+  | 'unspecified-low'     // General low-effort tasks (Claude Sonnet 4.5)
+  | 'unspecified-high'    // Complex general tasks (Claude Opus 4.5 max)
+  | 'writing';            // Documentation, prose (Gemini 3 Flash)
+
 export interface ScoringCriterion {
   name: string;
   weight: number;
@@ -31,6 +44,16 @@ export interface Task {
 
 export interface AgentTaskFile {
   agent: AgentRole;
+  description: string;
+  tasks: Task[];
+}
+
+/**
+ * Task file format for category-based benchmarks (v3.0).
+ * Uses 'category' key instead of 'agent' key.
+ */
+export interface CategoryTaskFile {
+  category: Category;
   description: string;
   tasks: Task[];
 }
@@ -109,6 +132,19 @@ export const AGENT_ROLES: AgentRole[] = [
   'metis',
   'momus',
   'sisyphus-junior',
+];
+
+/**
+ * All v3.0 categories for category-based delegation benchmarks.
+ */
+export const CATEGORIES: Category[] = [
+  'visual-engineering',
+  'ultrabrain',
+  'artistry',
+  'quick',
+  'unspecified-low',
+  'unspecified-high',
+  'writing',
 ];
 
 /**

@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
 
 import { parseArgs } from 'node:util';
-import { loadAllTasks, loadAgentTasks, listAgents } from './tasks';
+import { loadAllTasks, loadAgentTasks, listAgents, loadAllCategoryTasks, loadCategoryTasks, listCategories } from './tasks';
 import { runTaskWithModel } from './runner';
 import { judgeOutput, calculateTaskScore, calculateEffectiveScore } from './judge';
 import { printResults, saveResults, saveRecommendedConfig } from './reporter';
-import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, type AgentRole, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
+import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, CATEGORIES, type AgentRole, type Category, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
 
 const DEFAULT_JUDGE = 'openai/gpt-5.2';
 
@@ -30,6 +30,7 @@ Run Options:
   --premium             Run premium models only
   --model <model>       Test specific model (can repeat)
   --agent <agent>       Test specific agent role (can repeat)
+  --category <cat>      Test specific category v3.0 (can repeat)
   --judge <model>       Judge model to use [default: ${DEFAULT_JUDGE}]
   --save                Save results to file
   --config              Generate recommended oh-my-opencode config
@@ -46,6 +47,7 @@ Examples:
   bun src/index.ts run --low-cost         # Low-cost paid models
   bun src/index.ts run --premium          # Premium models
   bun src/index.ts run --model openai/gpt-5.2 --agent oracle
+  bun src/index.ts run --category writing # Category benchmark (v3.0)
   bun src/index.ts run --all --save --config
   bun src/index.ts list
 `);
@@ -203,6 +205,192 @@ async function runBenchmark(
   };
 }
 
+/**
+ * Result type for category-based benchmarks (v3.0).
+ * Uses category instead of agent for task grouping.
+ */
+interface CategoryResult {
+  category: Category;
+  tasks: TaskResult[];
+  averageScore: number;
+}
+
+interface CategoryModelResult {
+  model: string;
+  categories: CategoryResult[];
+  overallScore: number;
+  timestamp: string;
+}
+
+interface CategoryBenchmarkResult {
+  judge: string;
+  timestamp: string;
+  results: Record<string, CategoryModelResult>;
+}
+
+/**
+ * Run category-based benchmarks (v3.0).
+ * Similar to runBenchmark but uses categories instead of agents.
+ */
+async function runCategoryBenchmark(
+  models: string[],
+  categories: Category[],
+  judgeModel: string,
+  verbose: boolean = false,
+): Promise<CategoryBenchmarkResult> {
+  const allCategoryTasks = await loadAllCategoryTasks();
+  const results: Record<string, CategoryModelResult> = {};
+
+  console.log('\n🚀 Starting category benchmark (v3.0)...');
+  console.log(`📋 Models: ${models.join(', ')}`);
+  console.log(`🏷️  Categories: ${categories.join(', ')}`);
+  console.log(`⚖️  Judge: ${judgeModel}`);
+  console.log(`🔍 Verbose: ${verbose ? 'ON' : 'OFF'}\n`);
+
+  for (const model of models) {
+    console.log(`\n${'='.repeat(50)}`);
+    console.log(`🤖 Testing model: ${model}`);
+    console.log('='.repeat(50));
+
+    const categoryResults: CategoryResult[] = [];
+
+    for (const category of categories) {
+      const categoryTasks = allCategoryTasks.get(category);
+      if (!categoryTasks) {
+        console.log(`  ⚠️ No tasks found for category: ${category}`);
+        continue;
+      }
+
+      console.log(`\n  🏷️  Category: ${category} (${categoryTasks.tasks.length} tasks)`);
+
+      const taskResults: TaskResult[] = [];
+
+      for (const task of categoryTasks.tasks) {
+        const start = Date.now();
+
+        if (verbose) {
+          console.log(`\n  ┌─ TASK: ${task.id} ${'─'.repeat(30)}`);
+          console.log(`  │ PROMPT:`);
+          task.prompt.split('\n').slice(0, 10).forEach(line => {
+            console.log(`  │   ${truncate(line, 80)}`);
+          });
+          if (task.prompt.split('\n').length > 10) {
+            console.log(`  │   ... (${task.prompt.split('\n').length - 10} more lines)`);
+          }
+        }
+
+        const runResult = await runTaskWithModel(model, task);
+
+        if (!runResult.success) {
+          if (verbose) {
+            console.log(`  │ ❌ FAILED: ${runResult.error}`);
+            console.log(`  └${'─'.repeat(45)}`);
+          }
+          taskResults.push({
+            taskId: task.id,
+            modelOutput: '',
+            scores: [],
+            qualityScore: 0,
+            speedBonus: 0,
+            speedPenalty: 0,
+            effectiveScore: 0,
+            durationMs: runResult.durationMs,
+          });
+          continue;
+        }
+
+        if (verbose) {
+          console.log(`  │ MODEL OUTPUT:`);
+          runResult.output.split('\n').slice(0, 15).forEach(line => {
+            console.log(`  │   ${truncate(line, 80)}`);
+          });
+          if (runResult.output.split('\n').length > 15) {
+            console.log(`  │   ... (${runResult.output.split('\n').length - 15} more lines)`);
+          }
+        }
+
+        console.log(`  ⚖️  Judging output...`);
+        const scores = await judgeOutput(task, runResult.output, judgeModel);
+        const qualityScore = calculateTaskScore(scores, task.scoring);
+        const taskDurationMs = Date.now() - start;
+        // For category benchmarks, use a default speed calculation (no agent-specific tuning yet)
+        const effectiveScore = qualityScore;
+        const speedBonus = 0;
+        const speedPenalty = 0;
+
+        if (verbose) {
+          console.log(`  │ JUDGE SCORES:`);
+          scores.forEach(s => {
+            console.log(`  │   ${s.criterion}: ${s.score}/3 - ${truncate(s.reasoning, 50)}`);
+          });
+          console.log(`  │ QUALITY: ${(qualityScore * 100).toFixed(1)}%`);
+          console.log(`  └─ EFFECTIVE: ${(effectiveScore * 100).toFixed(1)}% ${'─'.repeat(22)}`);
+        } else {
+          console.log(`  📊 Score: ${(effectiveScore * 100).toFixed(1)}%`);
+        }
+
+        taskResults.push({
+          taskId: task.id,
+          modelOutput: runResult.output,
+          scores,
+          qualityScore,
+          speedBonus,
+          speedPenalty,
+          effectiveScore,
+          durationMs: taskDurationMs,
+        });
+      }
+
+      const avgScore = taskResults.length > 0
+        ? taskResults.reduce((sum, t) => sum + t.effectiveScore, 0) / taskResults.length
+        : 0;
+
+      categoryResults.push({
+        category,
+        tasks: taskResults,
+        averageScore: avgScore,
+      });
+
+      console.log(`  ✅ Category ${category} average: ${(avgScore * 100).toFixed(1)}%`);
+    }
+
+    const overallScore = categoryResults.length > 0
+      ? categoryResults.reduce((sum, c) => sum + c.averageScore, 0) / categoryResults.length
+      : 0;
+
+    results[model] = {
+      model,
+      categories: categoryResults,
+      overallScore,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  return {
+    judge: judgeModel,
+    timestamp: new Date().toISOString(),
+    results,
+  };
+}
+
+/**
+ * Print category benchmark results.
+ */
+function printCategoryResults(results: CategoryBenchmarkResult): void {
+  console.log('\n' + '='.repeat(60));
+  console.log('📊 CATEGORY BENCHMARK RESULTS (v3.0)');
+  console.log('='.repeat(60));
+
+  for (const [model, modelResult] of Object.entries(results.results)) {
+    console.log(`\n🤖 ${model}: ${(modelResult.overallScore * 100).toFixed(1)}%`);
+    for (const catResult of modelResult.categories) {
+      console.log(`   🏷️  ${catResult.category}: ${(catResult.averageScore * 100).toFixed(1)}%`);
+    }
+  }
+
+  console.log('\n' + '='.repeat(60));
+}
+
 function calculateRecommendations(
   results: Record<string, ModelResult>
 ): Record<AgentRole, string> {
@@ -238,6 +426,7 @@ async function main(): Promise<void> {
       premium: { type: 'boolean', default: false },
       model: { type: 'string', multiple: true, default: [] },
       agent: { type: 'string', multiple: true, default: [] },
+      category: { type: 'string', multiple: true, default: [] },
       judge: { type: 'string', default: DEFAULT_JUDGE },
       save: { type: 'boolean', default: false },
       config: { type: 'boolean', default: false },
@@ -261,6 +450,17 @@ async function main(): Promise<void> {
       const tasks = await loadAgentTasks(agent);
       console.log(`  - ${agent} (${tasks?.tasks.length ?? 0} tasks)`);
     }
+
+    // List category-based tasks (v3.0)
+    const categories = await listCategories();
+    if (categories.length > 0) {
+      console.log('\n🏷️  Available Categories (v3.0):');
+      for (const category of categories) {
+        const tasks = await loadCategoryTasks(category);
+        console.log(`  - ${category} (${tasks?.tasks.length ?? 0} tasks)`);
+      }
+    }
+
     console.log('\n🤖 Free Models:');
     for (const model of FREE_MODELS) {
       console.log(`  - ${model}`);
@@ -291,13 +491,22 @@ async function main(): Promise<void> {
     } else {
       models = [...FREE_MODELS];
     }
-    
+
+    // Check if running category-based benchmark (v3.0)
+    if (values.category?.length) {
+      const categories = values.category as Category[];
+      const categoryResults = await runCategoryBenchmark(models, categories, values.judge!, values.verbose);
+      printCategoryResults(categoryResults);
+      // Note: Category results don't support --save or --config yet
+      return;
+    }
+
     const agents = values.agent?.length
       ? values.agent as AgentRole[]
       : AGENT_ROLES;
 
     const results = await runBenchmark(models, agents, values.judge!, values.verbose);
-    
+
     printResults(results);
 
     if (values.save) {
