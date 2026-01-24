@@ -29,6 +29,9 @@ build/
 Thumbs.db
 .DS_Store
 
+# Agent runtime state
+.sisyphus/
+
 # Misc
 *.log
 npm-debug.log*
