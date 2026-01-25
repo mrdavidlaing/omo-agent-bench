@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { loadAllTasks, loadAgentTasks, listAgents, loadAllCategoryTasks, loadCategoryTasks, listCategories } from './tasks';
 import { runTaskWithModel } from './runner';
 import { judgeOutput, calculateTaskScore, calculateEffectiveScore } from './judge';
-import { printResults, saveResults, saveRecommendedConfig } from './reporter';
+import { printResults, saveResults, saveRecommendedConfig, loadResults } from './reporter';
 import { FREE_MODELS, LOW_COST_MODELS, PREMIUM_MODELS, ALL_MODELS, AGENT_ROLES, CATEGORIES, DEFAULT_JUDGE, type AgentRole, type Category, type BenchmarkResult, type ModelResult, type AgentResult, type TaskResult } from './types';
 
 function truncate(str: string, maxLen: number): string {
@@ -18,7 +18,7 @@ omo-agent-bench - Agent Role Benchmark for oh-my-opencode
 
 Usage:
   bun src/index.ts run [options]     Run benchmarks
-  bun src/index.ts results           Show last results
+  bun src/index.ts show <file>       Display benchmark results from JSON file
   bun src/index.ts list              List available agents/tasks
 
 Run Options:
@@ -47,6 +47,7 @@ Examples:
   bun src/index.ts run --model openai/gpt-5.2 --agent oracle
   bun src/index.ts run --category writing # Category benchmark (v3.0)
   bun src/index.ts run --all --save --config
+  bun src/index.ts show results/benchmark-2026-01-25.json
   bun src/index.ts list
 `);
 }
@@ -516,6 +517,32 @@ async function main(): Promise<void> {
     for (const model of PREMIUM_MODELS) {
       console.log(`  - ${model}`);
     }
+    return;
+  }
+
+  if (command === 'show') {
+    const filepath = positionals[1];
+    if (!filepath) {
+      console.error('❌ Error: Please provide a path to the results JSON file');
+      console.log('\nUsage:');
+      console.log('  bun src/index.ts show <filepath>');
+      console.log('\nExample:');
+      console.log('  bun src/index.ts show results/benchmark-2026-01-25.json');
+      process.exit(1);
+    }
+
+    try {
+      const results = await loadResults(filepath);
+      printResults(results);
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(`❌ Error loading results: ${error.message}`);
+      } else {
+        console.error('❌ Error loading results:', error);
+      }
+      process.exit(1);
+    }
+
     return;
   }
 

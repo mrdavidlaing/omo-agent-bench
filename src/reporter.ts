@@ -1,10 +1,13 @@
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { BenchmarkResult, AgentRole, ModelResult } from './types';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESULTS_DIR = join(__dirname, '..', 'results');
+
+const GRAY_BG = '\x1b[100m';
+const RESET = '\x1b[0m';
 
 export function printResults(results: BenchmarkResult): void {
   console.log('\n' + '='.repeat(80));
@@ -20,9 +23,15 @@ export function printResults(results: BenchmarkResult): void {
 
   const AGENT_ABBREV: Record<string, string> = {
     'sisyphus': 'sisyphus',
+    'atlas': 'atlas',
     'oracle': 'oracle',
     'librarian': 'librarian',
     'explore': 'explore',
+    'multimodal-looker': 'multimod',
+    'prometheus': 'promethe',
+    'metis': 'metis',
+    'momus': 'momus',
+    'sisyphus-junior': 'junior',
     'infrastructure-engineer': 'infra',
     'document-writer': 'docs',
     'supply-chain-engineer': 'supply',
@@ -32,9 +41,10 @@ export function printResults(results: BenchmarkResult): void {
   
   const header = ['Model', ...agentNames.map(a => AGENT_ABBREV[a] ?? a.substring(0, 8)), 'Overall'];
   const headerLine = header.map((h, i) => h.padEnd(i === 0 ? 28 : 10)).join('');
-  console.log(headerLine);
+  console.log(`${GRAY_BG}${headerLine}${RESET}`);
   console.log('-'.repeat(headerLine.length));
 
+  let rowIndex = 0;
   for (const [model, modelResult] of Object.entries(results.results)) {
     const scores = modelResult.agents.map(a => 
       (a.averageScore * 100).toFixed(0) + '%'
@@ -46,7 +56,11 @@ export function printResults(results: BenchmarkResult): void {
       ...scores.map(s => s.padEnd(10)),
       overall,
     ].join('');
-    console.log(row);
+    
+    const bg = rowIndex % 2 === 1 ? GRAY_BG : '';
+    const reset = rowIndex % 2 === 1 ? RESET : '';
+    console.log(`${bg}${row}${reset}`);
+    rowIndex++;
   }
 
   console.log('\n' + '='.repeat(80));
@@ -55,9 +69,10 @@ export function printResults(results: BenchmarkResult): void {
 
   const speedHeader = ['Model', ...agentNames.map(a => AGENT_ABBREV[a] ?? a.substring(0, 8)), 'Avg'];
   const speedHeaderLine = speedHeader.map((h, i) => h.padEnd(i === 0 ? 28 : 10)).join('');
-  console.log(speedHeaderLine);
+  console.log(`${GRAY_BG}${speedHeaderLine}${RESET}`);
   console.log('-'.repeat(speedHeaderLine.length));
 
+  rowIndex = 0;
   for (const [model, modelResult] of Object.entries(results.results)) {
     const times = modelResult.agents.map(a => {
       const avgMs = a.tasks.reduce((sum, t) => sum + t.durationMs, 0) / (a.tasks.length || 1);
@@ -73,7 +88,11 @@ export function printResults(results: BenchmarkResult): void {
       ...times.map(s => s.padEnd(10)),
       overallAvg,
     ].join('');
-    console.log(row);
+    
+    const bg = rowIndex % 2 === 1 ? GRAY_BG : '';
+    const reset = rowIndex % 2 === 1 ? RESET : '';
+    console.log(`${bg}${row}${reset}`);
+    rowIndex++;
   }
 
   console.log('\n' + '='.repeat(80));
@@ -83,9 +102,10 @@ export function printResults(results: BenchmarkResult): void {
   const costHeader = ['Model', ...agentNames.map(a => AGENT_ABBREV[a] ?? a.substring(0, 8)), 'Total'];
   const costHeaderLine = costHeader.map((h, i) => h.padEnd(i === 0 ? 28 : 10)).join('');
   console.log('Total Tokens (k):');
-  console.log(costHeaderLine);
+  console.log(`${GRAY_BG}${costHeaderLine}${RESET}`);
   console.log('-'.repeat(costHeaderLine.length));
 
+  rowIndex = 0;
   for (const [model, modelResult] of Object.entries(results.results)) {
     const tokenCounts = modelResult.agents.map(a => {
       const totalTokens = a.tasks.reduce((sum, t) => {
@@ -107,13 +127,18 @@ export function printResults(results: BenchmarkResult): void {
       ...tokenCounts.map(s => s.padEnd(10)),
       overallTokensStr,
     ].join('');
-    console.log(row);
+    
+    const bg = rowIndex % 2 === 1 ? GRAY_BG : '';
+    const reset = rowIndex % 2 === 1 ? RESET : '';
+    console.log(`${bg}${row}${reset}`);
+    rowIndex++;
   }
 
   console.log('\nTotal Cost ($):');
-  console.log(costHeaderLine);
+  console.log(`${GRAY_BG}${costHeaderLine}${RESET}`);
   console.log('-'.repeat(costHeaderLine.length));
 
+  rowIndex = 0;
   for (const [model, modelResult] of Object.entries(results.results)) {
     const costs = modelResult.agents.map(a => {
       const totalCost = a.tasks.reduce((sum, t) => sum + (t.cost ?? 0), 0);
@@ -129,13 +154,18 @@ export function printResults(results: BenchmarkResult): void {
       ...costs.map(s => s.padEnd(10)),
       overallCostStr,
     ].join('');
-    console.log(row);
+    
+    const bg = rowIndex % 2 === 1 ? GRAY_BG : '';
+    const reset = rowIndex % 2 === 1 ? RESET : '';
+    console.log(`${bg}${row}${reset}`);
+    rowIndex++;
   }
 
   console.log('\nCost Efficiency (quality per $):');
-  console.log(costHeaderLine);
+  console.log(`${GRAY_BG}${costHeaderLine}${RESET}`);
   console.log('-'.repeat(costHeaderLine.length));
 
+  rowIndex = 0;
   for (const [model, modelResult] of Object.entries(results.results)) {
     const efficiencies = modelResult.agents.map(a => {
       const totalCost = a.tasks.reduce((sum, t) => sum + (t.cost ?? 0), 0);
@@ -152,7 +182,11 @@ export function printResults(results: BenchmarkResult): void {
       ...efficiencies.map(s => s.padEnd(10)),
       overallEff,
     ].join('');
-    console.log(row);
+    
+    const bg = rowIndex % 2 === 1 ? GRAY_BG : '';
+    const reset = rowIndex % 2 === 1 ? RESET : '';
+    console.log(`${bg}${row}${reset}`);
+    rowIndex++;
   }
 
   const grandTotalCost = Object.values(results.results).reduce((sum, modelResult) => {
@@ -261,4 +295,9 @@ export async function saveRecommendedConfig(recommendations: Record<AgentRole, s
   console.log(`📝 Recommended config saved to: ${filepath}`);
   
   return filepath;
+}
+
+export async function loadResults(filepath: string): Promise<BenchmarkResult> {
+  const content = await readFile(filepath, 'utf-8');
+  return JSON.parse(content) as BenchmarkResult;
 }
