@@ -2,20 +2,35 @@
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
   "google_auth": false,
   "agents": {
+    "sisyphus": {
+      "model": "anthropic/claude-haiku-4-5"
+    },
+    "atlas": {
+      "model": "anthropic/claude-haiku-4-5"
+    },
     "oracle": {
-      "model": "opencode/gpt-5-nano"
+      "model": "google/gemini-3-flash-preview"
     },
     "librarian": {
-      "model": "opencode/grok-code"
+      "model": "openai/gpt-5.2"
     },
     "explore": {
-      "model": "opencode/big-pickle"
+      "model": "anthropic/claude-opus-4-5"
     },
-    "infrastructure-engineer": {
-      "model": "opencode/glm-4.7-free"
+    "multimodal-looker": {
+      "model": "anthropic/claude-sonnet-4-5"
     },
-    "document-writer": {
-      "model": "opencode/minimax-m2.1-free"
+    "prometheus": {
+      "model": "openai/gpt-5.2"
+    },
+    "metis": {
+      "model": "opencode/gpt-5-nano"
+    },
+    "momus": {
+      "model": "opencode/gpt-5-nano"
+    },
+    "sisyphus-junior": {
+      "model": "openai/gpt-5.1"
     }
   }
 }
