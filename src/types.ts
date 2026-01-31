@@ -114,6 +114,10 @@ export interface BenchmarkResult {
 export const FREE_MODELS = [
   'opencode/big-pickle',
   'opencode/gpt-5-nano',
+  'opencode/glm-4.7-free',
+  'opencode/kimi-k2.5-free',
+  'opencode/minimax-m2.1-free',
+  'opencode/trinity-large-preview-free',
 ] as const;
 
 export const LOW_COST_MODELS = [
