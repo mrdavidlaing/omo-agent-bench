@@ -31,6 +31,10 @@ Thumbs.db
 
 # Agent runtime state
 .sisyphus/
+.perles/
+
+# Tool outputs
+evaluation*.json
 
 # Misc
 *.log
